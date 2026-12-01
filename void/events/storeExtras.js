@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════
-//  NOVA STORE • إضافات المتجر: فواتير + ضمان + تقارير مبيعات (مدمج من مشروع Store)
+//  Norv Store • إضافات المتجر: فواتير + ضمان + تقارير مبيعات (مدمج من مشروع Store)
 // ═══════════════════════════════════════════════
 const client = require("../index");
 const { EmbedBuilder, AttachmentBuilder } = require("discord.js");
@@ -29,8 +29,8 @@ function invoiceEmbed(o) {
 function invoiceHtml(o) {
     const c = St.cfg(), total = St.totalMonths(o), rows = o.items.map(i => `<tr><td>${esc(i.emoji || "")} ${esc(i.name)}</td><td>${St.fmt(i.months)} شهر</td></tr>`).join("");
     return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${invNo(o)}</title>
-<style>body{font-family:Tahoma,Arial,sans-serif;background:#120b20;margin:0;padding:24px;color:#efe7ff}.c{max-width:640px;margin:auto;background:#1c1233;border-radius:16px;padding:28px;border-top:8px solid #9b6bff}
-h1{margin:0 0 4px}.m{color:#b9a8e6;font-size:14px}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:8px;border-bottom:1px solid #3a2a63;text-align:right}.t{font-size:20px;font-weight:bold;color:#ff9ee0}</style></head><body><div class="c">
+<style>body{font-family:Tahoma,Arial,sans-serif;background:#2b231e;margin:0;padding:24px;color:#f3ebe0}.c{max-width:640px;margin:auto;background:#1c1233;border-radius:16px;padding:28px;border-top:8px solid #d9c3a0}
+h1{margin:0 0 4px}.m{color:#bfae98;font-size:14px}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:8px;border-bottom:1px solid #3a2a63;text-align:right}.t{font-size:20px;font-weight:bold;color:#cdb593}</style></head><body><div class="c">
 <h1>🧾 فاتورة ${invNo(o)}</h1><div class="m">${esc(c.storeName)} • ${new Date(o.paidAt || Date.now()).toLocaleString("ar")}</div>
 <p>رقم الطلب: <b>#${o.id}</b><br>ايدي العميل: <b>${esc(o.userId)}</b><br>طريقة الدفع: <b>${esc(St.PAY[o.pay]?.label || o.pay)}</b></p>
 <table><tr><th>البند</th><th>المدة</th></tr>${rows}</table>
@@ -91,7 +91,7 @@ function reportData(from, to) {
 function reportEmbed(d, label) {
     const c = St.cfg(), money = n => `${St.fmt(n)} ${c.currency || ""}`.trim();
     const e = new EmbedBuilder().setColor(St.COLOR).setTitle(`📈 تقرير المبيعات — ${label}`).setTimestamp()
-        .setDescription(`🧾 طلبات جديدة: **${d.created}** • ✅ مسلّمة: **${d.delivered}** • ❌ ملغية: **${d.cancelled}**\n🛠️ قيد التنفيذ الآن: **${d.inProgress}** • ⏳ بانتظار الدفع: **${d.waiting}**`)
+        .setDescription(`🧾 طلبات جديدة: **${d.created}** • ✅ مسلّمة: **${d.delivered}** • ❌ ملغية: **${d.cancelled}**\n🛠️ قيد التنفيذ الحين: **${d.inProgress}** • ⏳ بانتظار الدفع: **${d.waiting}**`)
         .addFields({ name: "⏱️ المبيعات (أشهر نيترو بعد الخصم)", value: `**${St.fmt(d.months)}** شهر\nخصومات ممنوحة: ${St.fmt(d.discountMonths)} شهر`, inline: true });
     e.addFields(d.configured ? { name: "💰 الأرباح التقديرية", value: `الإيراد: **${money(d.revenue)}**\nالتكلفة: ${money(d.cost)}\nالصافي: **${money(d.profit)}**`, inline: true } : { name: "💰 الأرباح", value: "حدد «قيمة شهر نيترو» من الداشبورد ← المتجر لحساب الأرباح", inline: true });
     const pay = Object.entries(d.byPay).map(([k, v]) => `${St.PAY[k]?.emoji || ""} ${St.PAY[k]?.label || k}: ${v.orders} طلب — ${St.fmt(v.amount)}`).join("\n");

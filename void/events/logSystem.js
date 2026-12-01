@@ -104,7 +104,7 @@ async function sendLog(guild, key, data = {}) {
         files.push({ attachment: data.file, name: "void-log.png" });
         embed.setImage("attachment://void-log.png");
     } else if (data.image) embed.setImage(data.image);
-    embed.setFooter(`NOVA STORE • ${guild.name}`, guild.iconURL({ dynamic: true }) || undefined).setTimestamp();
+    embed.setFooter(`Norv Store • ${guild.name}`, guild.iconURL({ dynamic: true }) || undefined).setTimestamp();
 
     return ch.send({ embeds: [embed], files }).catch(() => {});
 }

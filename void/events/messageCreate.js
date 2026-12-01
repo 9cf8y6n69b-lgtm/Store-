@@ -193,7 +193,7 @@ client.on("messageCreate", async (message) => {
                 .setColor(Color)
                 .setDescription(answer)
                 .setFooter(
-                    `${botinfo.botName || "NOVA STORE"} 🤖`,
+                    `${botinfo.botName || "Norv Store"} 🤖`,
                     client.user.displayAvatarURL()
                 );
 

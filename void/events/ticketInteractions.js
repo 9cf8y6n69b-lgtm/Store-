@@ -257,8 +257,8 @@ function requestEmbed(guild, user, req, config, state = {}) {
 
 function requestButtons(guild, number) {
     return new MessageActionRow().addComponents(
-        button(guild, { id: `tk:accept:${number}`, label: "قبول", style: "SUCCESS", emojiKey: "accept" }),
-        button(guild, { id: `tk:reject:${number}`, label: "رفض", style: "DANGER", emojiKey: "reject" })
+        button(guild, { id: `tk:accept:${number}`, label: "قبول", style: "SECONDARY", emojiKey: "accept" }),
+        button(guild, { id: `tk:reject:${number}`, label: "رفض", style: "SECONDARY", emojiKey: "reject" })
     );
 }
 
@@ -521,7 +521,7 @@ async function decideRequest(interaction, config, action, number) {
     const lockKey = `req:${guild.id}:${number}`;
 
     if (locks.has(lockKey)) {
-        return reply(interaction, "الطلب تتم معالجته الآن.");
+        return reply(interaction, "الطلب تتم معالجته الحين.");
     }
 
     locks.add(lockKey);
@@ -1083,7 +1083,7 @@ async function askClose(interaction, config) {
         embeds: [E(`${ico(guild, "close")} **تأكيد إغلاق التكت ${num(ticket.number)}؟**\nسيتم حذف الروم بعد ثواني.`)],
         components: [
             new MessageActionRow().addComponents(
-                button(guild, { id: "tk:cyes", label: "تأكيد الإغلاق", style: "DANGER", emojiKey: "close" }),
+                button(guild, { id: "tk:cyes", label: "تأكيد الإغلاق", style: "SECONDARY", emojiKey: "close" }),
                 button(guild, { id: "tk:cno", label: "إلغاء", style: "SECONDARY", emojiKey: "reject" })
             )
         ],
@@ -1111,7 +1111,7 @@ async function closeTicket(interaction, config) {
     const lockKey = `close:${channel.id}`;
 
     if (locks.has(lockKey)) {
-        return respond(interaction, "يتم إغلاق التكت الآن.");
+        return respond(interaction, "يتم إغلاق التكت الحين.");
     }
 
     locks.add(lockKey);
