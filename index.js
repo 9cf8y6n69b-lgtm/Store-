@@ -29,7 +29,7 @@ const DB = path.join(process.env.DATA_DIR || __dirname, 'data.json'); // لو ع
 const def = {
   protection: { invites: true, links: false, spam: true, badwords: false, raid: true, words: [], logChannel: '', spamLimit: 5, raidLimit: 6 },
   admin: { role: '' },
-  welcome: { enabled: false, channel: '', role: '', banner: true, title: 'أهلاً بيك', line: 'أنت العضو رقم {count} في {server}', text: 'نورتنا يا {user} 🎉' },
+  welcome: { enabled: false, mode: 'plain', v2: false, channel: '', role: '', banner: true, title: 'أهلاً بيك', line: 'أنت العضو رقم {count} في {server}', text: '**hey : {user}**\n**By : {inviter}**\n**Welcome to Norv Store**' },
   feedback: { enabled: false, channel: '', outChannel: '', thanks: 'شكرًا لتقييمك!' },
   boost: { enabled: false, channel: '', banner: true, title: 'شكراً على البوست', line: '{server} صار فيه {boosts} بوست', text: '{user} شكراً على البوست! 💜 دعمك يفرق معنا' },
   suggest: { enabled: false, channel: '', outChannel: '', dm: true, count: 0, panelTitle: '💡 اكتب اقتراحك', panelText: 'اضغط الزر واكتب اقتراحك، وبينرسل لروم الاقتراحات ويصوّت عليه الأعضاء.' },
@@ -42,6 +42,8 @@ const def = {
 };
 let db = structuredClone(def);
 try { const s = JSON.parse(fs.readFileSync(DB, 'utf8')); for (const k in def) db[k] = { ...def[k], ...(s[k] || {}) }; } catch {}
+// ترحيب جديد: صورة جاهزة + رسالة عادية (بدون إمبيد) فيها منشن العضو ومنشن اللي دعاه
+if (!db.welcome.v2) { db.welcome.v2 = true; db.welcome.mode = 'plain'; db.welcome.text = def.welcome.text; try { fs.writeFileSync(DB, JSON.stringify(db, null, 1)); } catch {} }
 const save = () => {
   if (global.__NOVA_RESTORING) return; // أثناء الاسترجاع ممنوع نكتب فوق النسخة المسترجعة
   fs.writeFileSync(DB, JSON.stringify(db, null, 1));
@@ -510,10 +512,35 @@ client.on('messageCreate', async m => {
   }
 });
 const fill = (t, m) => String(t || '').replace(/\{user\}/g, `${m}`).replace(/\{name\}/g, m.displayName).replace(/\{server\}/g, m.guild.name).replace(/\{count\}/g, m.guild.memberCount).replace(/\{boosts\}/g, m.guild.premiumSubscriptionCount || 0);
-async function sendWelcome(m, ch) {
+// ───── تتبع الدعوات: نعرف مين دعا العضو لما يدخل ─────
+const inviteCache = new Map();   // code → { uses, max, inviter }
+async function cacheInvites(g) {
+  try { const inv = await g.invites.fetch(); inviteCache.clear(); inv.forEach(i => inviteCache.set(i.code, { uses: i.uses || 0, max: i.maxUses || 0, inviter: i.inviter?.id || null })); } catch {}
+}
+client.once('clientReady', () => { const g = client.guilds.cache.get(process.env.GUILD_ID); if (g) cacheInvites(g); });
+client.on('inviteCreate', i => { if (i.guild?.id === process.env.GUILD_ID) inviteCache.set(i.code, { uses: i.uses || 0, max: i.maxUses || 0, inviter: i.inviter?.id || null }); });
+client.on('inviteDelete', i => { setTimeout(() => inviteCache.delete(i.code), 3000); });
+async function findInviter(m) {
+  if (m.user.bot) return null;
+  try {
+    const inv = await m.guild.invites.fetch(), seen = new Set(); let found = null;
+    inv.forEach(i => { seen.add(i.code); const old = inviteCache.get(i.code); if (!found && (i.uses || 0) > (old ? old.uses : 0)) found = i.inviter?.id || null; });
+    if (!found) for (const [code, o] of inviteCache) if (!seen.has(code) && o.max > 0 && o.uses + 1 >= o.max) { found = o.inviter; break; }   // رابط خلص استخدامه وانحذف
+    inviteCache.clear(); inv.forEach(i => inviteCache.set(i.code, { uses: i.uses || 0, max: i.maxUses || 0, inviter: i.inviter?.id || null }));
+    return found;
+  } catch { return null; }
+}
+const welcomeImagePath = () => { const c = ['png', 'jpg', 'jpeg', 'webp', 'gif'].map(x => path.join(path.dirname(DB), 'welcome_custom.' + x)).find(p => fs.existsSync(p)); return c || path.join(__dirname, 'assets', 'welcome.png'); };
+async function sendWelcome(m, ch, inviterId) {
   const W = db.welcome;
+  if (W.mode !== 'card') {                                   // رسالة عادية + صورة، بدون إمبيد
+    const inv = inviterId === undefined ? await findInviter(m) : inviterId;
+    const text = fill(W.text, m).replace(/\{inviter\}/g, inv ? `<@${inv}>` : 'غير معروف').slice(0, 1900);
+    const file = welcomeImagePath();
+    return ch.send({ content: text, files: fs.existsSync(file) ? [new AttachmentBuilder(file, { name: 'welcome' + path.extname(file) })] : [], allowedMentions: { users: [m.id, ...(inv ? [inv] : [])] } });
+  }
   const img = W.banner ? await banner.welcomeBanner({ title: W.title, name: m.displayName, avatar: m.user.displayAvatarURL({ extension: 'png', size: 256 }), line: fill(W.line, m), design: W.design, frameBuf: dashApi.frameOf('welcome') }).catch(() => null) : null;
-  await ch.send({ ...V(null, fill(W.text, m), { image: img ? 'attachment://welcome.png' : undefined, top: true, brand: 'line', files: img ? [new AttachmentBuilder(img, { name: 'welcome.png' })] : undefined }), allowedMentions: { users: [m.id] } });
+  await ch.send({ ...V(null, fill(W.text, m).replace(/\{inviter\}/g, '—'), { image: img ? 'attachment://welcome.png' : undefined, top: true, brand: 'line', files: img ? [new AttachmentBuilder(img, { name: 'welcome.png' })] : undefined }), allowedMentions: { users: [m.id] } });
 }
 client.on('guildMemberAdd', async m => {
   if (m.guild.id !== process.env.GUILD_ID) return;
@@ -796,6 +823,7 @@ app.get('/api/state', h(async () => {
 app.get('/api/preview/:kind', async (q, r) => {
   try {
     const m = gld().members.me, name = m?.displayName || client.user.username, avatar = client.user.displayAvatarURL({ extension: 'png', size: 256 }), k = q.params.kind;
+    if (k === 'welcome' && db.welcome.mode !== 'card') return r.type('png').sendFile(welcomeImagePath());
     const buf = k === 'welcome' ? await banner.welcomeBanner({ title: db.welcome.title, name, avatar, line: fill(db.welcome.line, m), design: db.welcome.design, frameBuf: dashApi.frameOf('welcome') })
       : k === 'boost' ? await banner.boostBanner({ title: fill(db.boost.title, m), name, avatar, line: fill(db.boost.line, m), design: db.boost.design, frameBuf: dashApi.frameOf('boost') })
       : await banner.reviewCard({ name, avatar, stars: 4, text: 'خدمة ممتازة وسرعة في التسليم، أنصح فيهم بقوة! 💜\nشكراً Norv Store على التعامل الراقي.' });
@@ -807,6 +835,16 @@ app.post('/api/boost/test', h(async () => { const ch = gld().channels.cache.get(
 app.post('/api/announce', h(async b => { await sendAnnounce(gld(), b); }));
 app.get('/api/announce/preview', async (q, r) => { try { const buf = await banner.panelCard({ title: String(q.query.title || 'عنوان الإعلان').slice(0, 100), sub: String(q.query.sub || '').slice(0, 140), chips: ['إعلان', 'Norv Store'] }); buf ? r.type('png').send(buf) : r.status(404).end(); } catch { r.status(500).end(); } });
 app.post('/api/suggest/panel', h(async b => { await sendSuggestPanel(b.channel); }));
+app.post('/api/welcome/image', express.raw({ type: '*/*', limit: '12mb' }), (q, r) => {
+  try {
+    const b = q.body; if (!Buffer.isBuffer(b) || b.length < 16) throw new Error('الملف فاضي');
+    const ext = b.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? 'png' : b[0] === 0xff && b[1] === 0xd8 ? 'jpg' : b.slice(0, 4).toString() === 'RIFF' && b.slice(8, 12).toString() === 'WEBP' ? 'webp' : b.slice(0, 3).toString() === 'GIF' ? 'gif' : null;
+    if (!ext) throw new Error('لازم صورة (png / jpg / webp / gif)');
+    for (const x of ['png', 'jpg', 'jpeg', 'webp', 'gif']) fs.rmSync(path.join(path.dirname(DB), 'welcome_custom.' + x), { force: true });
+    fs.writeFileSync(path.join(path.dirname(DB), 'welcome_custom.' + ext), b); r.json({ ok: 1 });
+  } catch (e) { r.status(400).json({ error: e.message }); }
+});
+app.post('/api/welcome/image/reset', h(async () => { for (const x of ['png', 'jpg', 'jpeg', 'webp', 'gif']) fs.rmSync(path.join(path.dirname(DB), 'welcome_custom.' + x), { force: true }); }));
 app.post('/api/welcome/test', h(async () => { const ch = gld().channels.cache.get(db.welcome.channel); if (!ch) throw new Error('اختار روم الترحيب واحفظ الأول'); await sendWelcome(gld().members.me, ch); }));
 app.get('/api/music/diag', h(async () => diag()));
 app.post('/api/music/test', h(async b => { await testTone(b.voice); }));
