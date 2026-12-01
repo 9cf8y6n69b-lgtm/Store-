@@ -109,7 +109,7 @@ function build(b) {
 
 let bc = { running: false, sent: 0, failed: 0, total: 0 };
 async function broadcast(b) {
-  if (bc.running) throw new Error('في برودكاست شغال دلوقتي');
+  if (bc.running) throw new Error('في برودكاست شغال الحين');
   const msg = build(b);
   const ms = (await gld().members.fetch()).filter(m => !m.user.bot && (!b.role || m.roles.cache.has(b.role)));
   bc = { running: true, sent: 0, failed: 0, total: ms.size };
@@ -200,7 +200,7 @@ function findFfmpeg() {
   return null;
 }
 const FF = findFfmpeg();
-console.log(FF ? 'ffmpeg: ' + FF : '⚠ ffmpeg مش موجود — الأغاني مش هتشتغل (شغّل npm install تاني)');
+console.log(FF ? 'ffmpeg: ' + FF : '⚠ ffmpeg مب موجود — الأغاني مب هتشتغل (شغّل npm install مرة ثانية)');
 console.log(generateDependencyReport());
 // ───── أغاني الملفات: مجلد songs (داخل المشروع) + مجلد الرفع من الداشبورد (DATA_DIR/songs) ─────
 const SONG_EXT = /\.(mp3|wav|ogg|m4a|flac|opus|aac)$/i;
@@ -243,37 +243,37 @@ async function resolve(q) {
   const score = x => (x.policy === 'ALLOW' ? 1e12 : 0) + ((x.duration || 0) > 90000 ? 5e11 : 0) + (x.playback_count || 0);
   list.sort((a, b) => score(b) - score(a));
   const t = list[0];
-  if (!t) throw new Error('مفيش نتايج');
+  if (!t) throw new Error('ما فيه نتايج');
   mlog('اخترت: ' + t.title + ' — ' + (t.permalink_url || ''));
   return [toTrack(t)];
 }
 const mlog = t => { M.logs.push(new Date().toLocaleTimeString('en-GB') + ' ' + t); M.logs = M.logs.slice(-40); console.log(t); };
 function checkVoice(voice) {
   const g = gld(), ch = g.channels.cache.get(voice), me = g.members.me;
-  if (!ch) throw new Error('الروم الصوتي مش موجود');
+  if (!ch) throw new Error('الروم الصوتي مب موجود');
   const p = ch.permissionsFor(me);
-  if (!p.has(P.Connect)) throw new Error('البوت معندوش صلاحية Connect في الروم ده');
-  if (!p.has(P.Speak)) throw new Error('البوت معندوش صلاحية Speak في الروم ده — ده سبب إن مفيش صوت');
+  if (!p.has(P.Connect)) throw new Error('البوت معندوش صلاحية Connect في الروم هذا');
+  if (!p.has(P.Speak)) throw new Error('البوت معندوش صلاحية Speak في الروم هذا — هذا سبب إن ما فيه صوت');
   if (ch.userLimit && ch.members.size >= ch.userLimit && !ch.members.has(me.id)) throw new Error('الروم ممتلي');
 }
 function diag() {
   const rep = generateDependencyReport(), pick = r => { const m = r.exec(rep); return m && !/not found/i.test(m[1]) ? m[1].trim() : null; };
   const g = gld(), me = g?.members.me, ch = M.voice && g?.channels.cache.get(M.voice), pm = ch && ch.permissionsFor(me);
   const items = [
-    { name: 'ffmpeg', ok: !!FF, note: FF ? 'شغال' : 'مش موجود — شغّل npm install' },
-    { name: 'مكتبة الأوبس (opus)', ok: !!(pick(/opusscript: (.+)/) || pick(/@discordjs\/opus: (.+)/)), note: pick(/opusscript: (.+)/) || pick(/@discordjs\/opus: (.+)/) || 'مش موجودة' },
-    { name: 'تشفير DAVE', ok: !!pick(/davey: (.+)/), note: pick(/davey: (.+)/) || 'مش موجود — لازم @snazzah/davey' },
+    { name: 'ffmpeg', ok: !!FF, note: FF ? 'شغال' : 'مب موجود — شغّل npm install' },
+    { name: 'مكتبة الأوبس (opus)', ok: !!(pick(/opusscript: (.+)/) || pick(/@discordjs\/opus: (.+)/)), note: pick(/opusscript: (.+)/) || pick(/@discordjs\/opus: (.+)/) || 'مب موجودة' },
+    { name: 'تشفير DAVE', ok: !!pick(/davey: (.+)/), note: pick(/davey: (.+)/) || 'مب موجود — لازم @snazzah/davey' },
     { name: 'تشفير الصوت', ok: /native crypto support for aes-256-gcm: yes/.test(rep) || /(sodium|noble)[^\n]*: [\d]/.test(rep), note: '' },
-    { name: 'الاتصال بالروم', ok: M.conn?.state.status === 'ready', note: M.conn ? M.conn.state.status : 'مش متصل' },
+    { name: 'الاتصال بالروم', ok: M.conn?.state.status === 'ready', note: M.conn ? M.conn.state.status : 'مب متصل' },
     { name: 'صلاحية Speak', ok: ch ? pm.has(P.Speak) : null, note: ch ? '' : 'اتفحص لما البوت يدخل روم' },
     { name: 'البوت متكتم (Mute)', ok: me?.voice?.channelId ? !(me.voice.serverMute || me.voice.suppress) : null, note: me?.voice?.channelId ? (me.voice.serverMute ? 'Server Mute' : me.voice.suppress ? 'Suppressed' : '') : '' },
-    { name: 'المشغل', ok: M.player ? M.player.state.status !== 'autopaused' : null, note: M.player ? M.player.state.status : 'لسه' },
+    { name: 'المشغل', ok: M.player ? M.player.state.status !== 'autopaused' : null, note: M.player ? M.player.state.status : 'للحين' },
     { name: 'Node', ok: true, note: process.version }
   ];
   return { items, logs: M.logs.slice(-15) };
 }
 async function testTone(voice, text) {
-  if (!FF) throw new Error('ffmpeg مش موجود');
+  if (!FF) throw new Error('ffmpeg مب موجود');
   if (!voice) throw new Error('اختار روم صوتي');
   checkVoice(voice); await join(voice); M.text = text || M.text;
   M.queue = []; M.cur = null; killProc(); clearTimeout(M.idleT);
@@ -301,7 +301,7 @@ async function join(voice) {
   conn.on('debug', m => { if (!/heartbeat/i.test(m)) mlog('[voice] ' + m.slice(0, 160)); });
   conn.on('stateChange', (o, n) => { if (o.status !== n.status) mlog('voice: ' + o.status + ' → ' + n.status); });
   try { await entersState(conn, VoiceConnectionStatus.Ready, 20000); }
-  catch { conn.destroy(); M.conn = null; M.voice = null; throw new Error('مقدرتش أدخل الروم الصوتي (اتأكد من صلاحيات Connect و Speak)'); }
+  catch { conn.destroy(); M.conn = null; M.voice = null; throw new Error('مقدرتش أدخل الروم الصوتي (تأكد من صلاحيات Connect و Speak)'); }
   conn.subscribe(ensurePlayer());
   try { const g2 = gld(), me2 = g2.members.me, ch2 = g2.channels.cache.get(voice); if (ch2?.type === ChannelType.GuildStageVoice) { await me2.voice.setSuppressed(false).catch(async () => { await me2.voice.setRequestToSpeak(true).catch(() => {}); mlog('⚠ روم Stage: اعمل للبوت Invite to speak أو اديله Mute Members'); }); } } catch {}
   conn.on(VoiceConnectionStatus.Disconnected, async () => {
@@ -322,7 +322,7 @@ function npMsg(t) {
   const paused = M.player?.state.status === AudioPlayerStatus.Paused, S = ButtonStyle.Secondary;
   const b = (id, emoji, st = S) => new ButtonBuilder().setCustomId(id).setEmoji(emoji).setStyle(st);
   const rows = [
-    new ActionRowBuilder().addComponents(b('mu_pause', paused ? em('ico_play', '▶️') : em('ico_pause', '⏸️')), b('mu_skip', em('ico_skip', '⏭️')), b('mu_stop', em('ico_stop', '⏹️')), b('mu_loop', M.loop === 'track' ? em('ico_loop1', '🔂') : em('ico_loop', '🔁'), M.loop !== 'off' ? ButtonStyle.Primary : S)),
+    new ActionRowBuilder().addComponents(b('mu_pause', paused ? em('ico_play', '▶️') : em('ico_pause', '⏸️')), b('mu_skip', em('ico_skip', '⏭️')), b('mu_stop', em('ico_stop', '⏹️')), b('mu_loop', M.loop === 'track' ? em('ico_loop1', '🔂') : em('ico_loop', '🔁'), M.loop !== 'off' ? ButtonStyle.Secondary : S)),
     new ActionRowBuilder().addComponents(b('mu_vdn', em('ico_vdn', '🔉')), new ButtonBuilder().setCustomId('mu_vl').setLabel(`${db.music.volume}%`).setStyle(S).setDisabled(true), b('mu_vup', em('ico_vup', '🔊')))
   ];
   return V(t.title, `${t.author}\n-# ⏱ ${mmss(t.dur)} • التكرار: ${LOOP[M.loop]}${t.by ? ' • طلبه ' + t.by : ''}`, { image: t.art, top: true, rows });
@@ -366,11 +366,11 @@ async function startTrack(t, announce) {
     client.channels.cache.get(M.text)?.send(V(null, `مقدرتش أشغل **${t.title}**\n${why}`)).catch(() => {});
   };
   try {
-    if (!FF) throw new Error('ffmpeg مش موجود على السيرفر');
+    if (!FF) throw new Error('ffmpeg مب موجود على السيرفر');
     let url, proto2 = 'local';
     if (!t.local) {
       for (const proto of ['progressive', 'hls']) { try { url = await sct(() => sc.util.streamLink(t.raw, proto)); if (url) { proto2 = proto; break; } } catch {} }
-      if (!url) throw new Error('مفيش رابط تشغيل للأغنية دي');
+      if (!url) throw new Error('ما فيه رابط تشغيل للأغنية هذي');
       mlog('stream: ' + proto2 + ' ' + String(url).slice(0, 70));
     } else mlog('ملف محلي: ' + t.title);
     const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
@@ -418,12 +418,12 @@ async function play({ voice, text, query, user }) {
   M.text = text || M.text; tracks.forEach(t => { t.by = user; });
   M.queue.push(...tracks); clearTimeout(M.idleT);
   if (!M.cur) await next();
-  const me = gld().members.me, warn = me.voice.serverMute || me.voice.suppress ? '\n⚠️ البوت متكتم في الروم ده' : '';
+  const me = gld().members.me, warn = me.voice.serverMute || me.voice.suppress ? '\n⚠️ البوت متكتم في الروم هذا' : '';
   return (tracks.length > 1 ? `${tracks.length} أغنية` : tracks[0].title) + warn;
 }
 async function ctl(a, v) {
   if (a === 'volume') { const n = Math.max(0, Math.min(150, +v || 0)); db.music.volume = n; save(); M.res?.volume?.setVolume(n / 100); return; }
-  if (!M.conn) throw new Error('مفيش مشغل شغال');
+  if (!M.conn) throw new Error('ما فيه مشغل شغال');
   if (a === 'pause') { M.player.state.status === AudioPlayerStatus.Paused ? M.player.unpause() : M.player.pause(); }
   else if (a === 'skip') { if (M.queue.length || M.loop !== 'off') await next(true); else { M.cur = null; M.res = null; killProc(); M.player.stop(true); } }
   else if (a === 'stop') stopAll();
@@ -543,8 +543,8 @@ client.on('messageCreate', async m => {
 async function feedbackStars(i) {
   const n = +i.customId.split(':')[1];
   const ref = i.message.reference?.messageId && await i.channel.messages.fetch(i.message.reference.messageId).catch(() => null);
-  if (!ref) return i.reply(V(null, 'رسالتك الأصلية اتمسحت، ابعتها تاني.', { eph: 1 }));
-  if (ref.author.id !== i.user.id) return i.reply(V(null, 'التقييم ده مش بتاعك.', { eph: 1 }));
+  if (!ref) return i.reply(V(null, 'رسالتك الأصلية اتمسحت، ارسلها مرة ثانية.', { eph: 1 }));
+  if (ref.author.id !== i.user.id) return i.reply(V(null, 'التقييم هذا مب حقك.', { eph: 1 }));
   await i.deferUpdate();
   await publishReview({ guild: i.guild, user: i.user, member: i.member, stars: n, text: ref.content, imageUrl: imgOf(ref), fallback: i.channel });
   await ref.delete().catch(() => {}); await i.message.delete().catch(() => {});
@@ -561,14 +561,14 @@ function sugMsg(s) {
     new ButtonBuilder().setCustomId('sg_ok').setLabel('قبول').setEmoji('✅').setStyle(ButtonStyle.Secondary),
     new ButtonBuilder().setCustomId('sg_no').setLabel('رفض').setEmoji('❌').setStyle(ButtonStyle.Secondary)));
   const e = new EmbedBuilder().setColor(color).setTitle(`${st} #${s.n}`).setDescription(s.text)
-    .setAuthor({ name: s.name || 'عضو', iconURL: s.avatar || undefined }).setTimestamp(s.at || Date.now()).setFooter({ text: 'NOVA STORE' });
+    .setAuthor({ name: s.name || 'عضو', iconURL: s.avatar || undefined }).setTimestamp(s.at || Date.now()).setFooter({ text: 'Norv Store' });
   if (closed) e.addFields({ name: s.status === 'accepted' ? '✅ مقبول' : '❌ مرفوض', value: `بواسطة <@${s.by}>${s.reason ? '\n' + s.reason : ''}` });
   return { embeds: [e], components: rows, allowedMentions: { parse: [] } };
 }
 async function sendSuggestPanel(chId) {
   const ch = gld().channels.cache.get(chId); if (!ch) throw new Error('اختار روم');
-  const e = new EmbedBuilder().setColor(0x9b6bff).setTitle(db.suggest.panelTitle || '💡 اكتب اقتراحك').setDescription(db.suggest.panelText || 'اضغط الزر واكتب اقتراحك.').setFooter({ text: 'NOVA STORE' });
-  await ch.send({ embeds: [e], components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('sg_new').setLabel('اكتب اقتراحك').setEmoji('💡').setStyle(ButtonStyle.Primary))] });
+  const e = new EmbedBuilder().setColor(0xc9ad88).setTitle(db.suggest.panelTitle || '💡 اكتب اقتراحك').setDescription(db.suggest.panelText || 'اضغط الزر واكتب اقتراحك.').setFooter({ text: 'Norv Store' });
+  await ch.send({ embeds: [e], components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('sg_new').setLabel('اكتب اقتراحك').setEmoji('💡').setStyle(ButtonStyle.Secondary))] });
 }
 async function postSuggestion(user, text, srcCh) {
   const SU = db.suggest, out = gld().channels.cache.get(SU.outChannel) || srcCh;
@@ -595,7 +595,7 @@ async function suggestButton(i) {
     return i.showModal(new ModalBuilder().setCustomId('sg_nm').setTitle('اقتراح جديد').addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('text').setLabel('اكتب اقتراحك').setStyle(TextInputStyle.Paragraph).setRequired(true).setMinLength(5).setMaxLength(1500))));
   }
   const s = db.sugs[i.message.id];
-  if (!s) return i.reply(V(null, 'الاقتراح ده مش موجود في البيانات.', { eph: 1 }));
+  if (!s) return i.reply(V(null, 'الاقتراح هذا مب موجود في البيانات.', { eph: 1 }));
   if (a === 'up' || a === 'dn') {
     if (s.status !== 'pending') return i.reply(V(null, 'الاقتراح اتقفل.', { eph: 1 }));
     if (s.user === i.user.id) return i.reply(V(null, 'مينفعش تصوّت على اقتراحك.', { eph: 1 }));
@@ -614,9 +614,9 @@ async function suggestNew(i) {
 }
 async function suggestDecide(i) {
   const [, a, id] = i.customId.split(':'), s = db.sugs[id];
-  if (!s) return i.reply(V(null, 'الاقتراح مش موجود.', { eph: 1 }));
+  if (!s) return i.reply(V(null, 'الاقتراح مب موجود.', { eph: 1 }));
   if (!canReview(i.member)) return i.reply(V(null, 'القبول والرفض للإدارة بس.', { eph: 1 }));
-  if (s.status !== 'pending') return i.reply(V(null, 'الاقتراح اتحسم قبل كده.', { eph: 1 }));
+  if (s.status !== 'pending') return i.reply(V(null, 'الاقتراح اتحسم قبل كذا.', { eph: 1 }));
   s.status = a === 'ok' ? 'accepted' : 'rejected'; s.by = i.user.id; s.reason = i.fields.getTextInputValue('reason').trim(); save();
   const ch = i.guild.channels.cache.get(s.ch), msg = ch && await ch.messages.fetch(id).catch(() => null);
   if (msg) await msg.edit(sugMsg(s)).catch(e => console.log('suggest edit:', e.message));
@@ -631,8 +631,8 @@ async function sendAnnounce(g, b) {
   const title = String(b.title || '').trim().slice(0, 100), text = String(b.text || '').trim().slice(0, 3500);
   if (!title && !text) throw new Error('اكتب عنوان أو نص الإعلان');
   const custom = /^https?:\/\/\S+$/.test(String(b.imageUrl || '')) ? b.imageUrl : '';
-  const img = !custom && b.banner !== false && title ? await banner.panelCard({ title, sub: String(b.sub || '').slice(0, 140), chips: ['إعلان', 'NOVA STORE'] }).catch(() => null) : null;
-  const e = new EmbedBuilder().setColor(/^#?[0-9a-f]{6}$/i.test(b.color || '') ? parseInt(String(b.color).replace('#', ''), 16) : 0x9b6bff).setFooter({ text: 'NOVA STORE' }).setTimestamp();
+  const img = !custom && b.banner !== false && title ? await banner.panelCard({ title, sub: String(b.sub || '').slice(0, 140), chips: ['إعلان', 'Norv Store'] }).catch(() => null) : null;
+  const e = new EmbedBuilder().setColor(/^#?[0-9a-f]{6}$/i.test(b.color || '') ? parseInt(String(b.color).replace('#', ''), 16) : 0xc9ad88).setFooter({ text: 'Norv Store' }).setTimestamp();
   if (text) e.setDescription(text); if (!img && title) e.setTitle(title);
   if (img) e.setImage('attachment://announce.png'); else if (custom) e.setImage(custom);
   const mention = String(b.mention || ''), role = /^\d{15,25}$/.test(mention) && g.roles.cache.has(mention) ? mention : '';
@@ -643,7 +643,7 @@ async function sendAnnounce(g, b) {
 async function sendBoost(m, chOverride) {
   const B = db.boost, ch = chOverride || m.guild.channels.cache.get(B.channel); if (!ch) throw new Error('حدد روم البوست من الداشبورد');
   const img = B.banner ? await banner.boostBanner({ title: fill(B.title, m), name: m.displayName, avatar: m.user.displayAvatarURL({ extension: 'png', size: 256 }), line: fill(B.line, m), design: B.design, frameBuf: dashApi.frameOf('boost') }).catch(() => null) : null;
-  await ch.send({ ...V(null, fill(B.text, m), { image: img ? 'attachment://boost.png' : undefined, top: true, brand: 'line', color: 0xff8fd8, files: img ? [new AttachmentBuilder(img, { name: 'boost.png' })] : undefined }), allowedMentions: { users: [m.id] } });
+  await ch.send({ ...V(null, fill(B.text, m), { image: img ? 'attachment://boost.png' : undefined, top: true, brand: 'line', color: 0xa89073, files: img ? [new AttachmentBuilder(img, { name: 'boost.png' })] : undefined }), allowedMentions: { users: [m.id] } });
 }
 client.on('guildMemberUpdate', (a, b) => {
   if (b.guild.id !== process.env.GUILD_ID || !db.boost.enabled) return;
@@ -652,20 +652,20 @@ client.on('guildMemberUpdate', (a, b) => {
 
 const D = t => (t ? (t.length > 900 ? t.slice(0, 900) + '…' : t) : '*(فاضي)*');
 const ok = (k, g) => g?.id === process.env.GUILD_ID && db.logs.events[k];
-client.on('messageDelete', m => { if (!ok('msgDelete', m.guild) || m.author?.bot || m.channelId === logCh()) return; log(`**الكاتب:** ${m.author ?? 'غير معروف'}\n**الروم:** ${m.channel}\n**الرسالة:** ${D(m.content)}`, 'رسالة اتمسحت'); });
+client.on('messageDelete', m => { if (!ok('msgDelete', m.guild) || m.author?.bot || m.channelId === logCh()) return; log(`**الكاتب:** ${m.author ?? 'غير معروف'}\n**الروم:** ${m.channel}\n**الرسالة:** ${D(m.content)}`, 'رسالة انحذفت'); });
 client.on('messageUpdate', (a, b) => { if (!ok('msgEdit', b.guild) || b.author?.bot || a.content == null || a.content === b.content) return; log(`**الكاتب:** ${b.author}\n**الروم:** ${b.channel}\n**قبل:** ${D(a.content)}\n**بعد:** ${D(b.content)}`, 'رسالة اتعدلت'); });
-client.on('guildMemberAdd', m => ok('join', m.guild) && log(`${m} (${m.user.tag})\n**الحساب اتعمل:** <t:${Math.floor(m.user.createdTimestamp / 1000)}:R>`, 'عضو دخل'));
+client.on('guildMemberAdd', m => ok('join', m.guild) && log(`${m} (${m.user.tag})\n**الحساب انسوى:** <t:${Math.floor(m.user.createdTimestamp / 1000)}:R>`, 'عضو دخل'));
 client.on('guildMemberRemove', m => ok('leave', m.guild) && log(`${m.user?.tag ?? m.id}`, 'عضو خرج'));
 client.on('guildBanAdd', b => ok('ban', b.guild) && log(`${b.user.tag}\n**السبب:** ${b.reason || 'بدون'}`, 'حظر'));
 client.on('guildBanRemove', b => ok('ban', b.guild) && log(`${b.user.tag}`, 'فك حظر'));
 client.on('roleCreate', r => ok('roles', r.guild) && log(`${r}`, 'رتبة جديدة'));
-client.on('roleDelete', r => ok('roles', r.guild) && log(`**${r.name}**`, 'رتبة اتمسحت'));
+client.on('roleDelete', r => ok('roles', r.guild) && log(`**${r.name}**`, 'رتبة انحذفت'));
 client.on('channelCreate', c => ok('channels', c.guild) && log(`${c} (${c.name})`, 'روم جديد'));
-client.on('channelDelete', c => ok('channels', c.guild) && log(`**${c.name}**`, 'روم اتمسح'));
+client.on('channelDelete', c => ok('channels', c.guild) && log(`**${c.name}**`, 'روم انحذف'));
 client.on('guildMemberUpdate', (a, b) => {
   if (!ok('member', b.guild)) return;
   const add = b.roles.cache.filter(r => !a.roles.cache.has(r.id)), rem = a.roles.cache.filter(r => !b.roles.cache.has(r.id));
-  if (add.size || rem.size) log(`${b}\n${add.size ? '**اتضاف:** ' + add.map(r => `${r}`).join(' ') + '\n' : ''}${rem.size ? '**اتشال:** ' + rem.map(r => `${r}`).join(' ') : ''}`, 'تغيير رتب');
+  if (add.size || rem.size) log(`${b}\n${add.size ? '**انضاف:** ' + add.map(r => `${r}`).join(' ') + '\n' : ''}${rem.size ? '**اتشال:** ' + rem.map(r => `${r}`).join(' ') : ''}`, 'تغيير رتب');
   if (a.nickname !== b.nickname) log(`${b}\n**قبل:** ${a.nickname || '-'}\n**بعد:** ${b.nickname || '-'}`, 'تغيير اسم');
 });
 client.on('voiceStateUpdate', (a, b) => {
@@ -721,7 +721,7 @@ client.on('interactionCreate', async i => {
       if (i.customId.startsWith('tk_open')) return openTicket(i, i.customId.split(':')[1]);
       if (i.customId === 'tk_close') {
         const ok = i.channel.topic === i.user.id || isStaff(i.member) || i.member.permissions.has(P.ManageChannels) || (db.tickets.role && i.member.roles.cache.has(db.tickets.role));
-        if (!ok) return i.reply(V(null, 'مش مسموحلك تقفل التذكرة.', { eph: 1 }));
+        if (!ok) return i.reply(V(null, 'مب مسموحلك تقفل التذكرة.', { eph: 1 }));
         await i.reply(V(null, 'بيتم حفظ الترانسكربت وقفل التذكرة...')); await saveTranscript(i.channel, i.user); return setTimeout(() => i.channel.delete().catch(() => {}), 3000);
       }
       return;
@@ -732,13 +732,13 @@ client.on('interactionCreate', async i => {
     if (!i.isChatInputCommand()) return;
     const n = i.commandName, u = i.options.getUser('user'), mem = u && i.options.getMember('user'), why = i.options.getString('reason') || 'بدون سبب';
     const say = t => i.reply(V(null, t, { eph: 1 }));
-    if (permOf[n] && !isStaff(i.member) && !i.memberPermissions.has(permOf[n])) return say('مش معاك صلاحية لاستخدام الأمر ده.');
+    if (permOf[n] && !isStaff(i.member) && !i.memberPermissions.has(permOf[n])) return say('مب معك صلاحية لاستخدام الأمر هذا.');
     if (n === 'transcript') { await i.deferReply({ flags: E }); const tr = await transcript(i.channel); return i.editReply({ content: `تم — ${tr.count} رسالة`, files: [new AttachmentBuilder(tr.buf, { name: tr.name })] }); }
     if (n === 'songs') { const l = listSongs(); return i.reply(V('🎵 أغاني الملفات', l.length ? l.slice(0, 60).map((x, k) => `${k + 1}. ${x.name}`).join('\n') + '\n\nشغّل بـ /play واكتب الاسم' : 'ما فيه أغاني. حط ملفات mp3 في مجلد songs أو ارفعها من الداشبورد.', { brand: 'line' })); }
     if (n === 'testsound') { await testTone(i.member.voice.channelId, i.channelId); return say('شغّلت نغمة 3 ثواني. سمعتها؟ لو لأ شوف التشخيص في الداشبورد.'); }
     if (n === 'play') { await i.deferReply(); const t = await play({ voice: i.member.voice.channelId, text: i.channelId, query: i.options.getString('query'), user: i.user.tag }); return i.editReply({ content: `تمت الإضافة: **${t}**` }); }
     if (['skip', 'stop', 'pause', 'volume', 'loop'].includes(n)) { await ctl(n, i.options.getInteger('level')); return say('تم'); }
-    if (n === 'queue' || n === 'nowplaying') { const m = musicState(); if (!m.cur) return say('مفيش حاجة شغالة.'); return i.reply(V(n === 'queue' ? 'قائمة التشغيل' : 'الأغنية الحالية', `**الآن:** ${m.cur.title}\n` + (n === 'queue' ? m.queue.map((t, k) => `${k + 1}. ${t.title}`).join('\n') : m.cur.author), { image: m.cur.art })); }
+    if (n === 'queue' || n === 'nowplaying') { const m = musicState(); if (!m.cur) return say('ما فيه شي شغالة.'); return i.reply(V(n === 'queue' ? 'قائمة التشغيل' : 'الأغنية الحالية', `**الحين:** ${m.cur.title}\n` + (n === 'queue' ? m.queue.map((t, k) => `${k + 1}. ${t.title}`).join('\n') : m.cur.author), { image: m.cur.art })); }
     if (n === 'suggest') { if (!db.suggest.enabled) return say('نظام الاقتراحات مقفول.'); const m = await postSuggestion(i.user, i.options.getString('text'), i.channel); return say('تم نشر اقتراحك: ' + m.url); }
     if (n === 'announce') {
       const att = i.options.getAttachment('image'), role = i.options.getRole('role'), chn = i.options.getChannel('channel') || i.channel;
@@ -757,8 +757,8 @@ client.on('interactionCreate', async i => {
     if (n === 'userinfo') { const t = u || i.user; return i.reply(V(t.tag, `**الايدي:** ${t.id}\n**تاريخ الحساب:** <t:${Math.floor(t.createdTimestamp / 1000)}:R>`, { image: t.displayAvatarURL({ size: 256 }) })); }
     if (n === 'serverinfo') { const g = i.guild; return i.reply(V(g.name, `**الأعضاء:** ${g.memberCount}\n**الرومات:** ${g.channels.cache.size}\n**الرتب:** ${g.roles.cache.size}`, { image: g.iconURL({ size: 256 }) })); }
     if (['ban', 'kick', 'timeout', 'warn'].includes(n)) {
-      if (!mem && n !== 'ban') return say('العضو مش موجود.');
-      if (mem && !mem.manageable && n !== 'warn') return say('مقدرش أتعامل مع العضو ده.');
+      if (!mem && n !== 'ban') return say('العضو مب موجود.');
+      if (mem && !mem.manageable && n !== 'warn') return say('مقدرش أتعامل مع العضو هذا.');
       if (n === 'ban') await i.guild.members.ban(u, { reason: why });
       if (n === 'kick') await mem.kick(why);
       if (n === 'timeout') await mem.timeout(i.options.getInteger('minutes') * 60000, 'timeout');
@@ -785,7 +785,7 @@ app.use(express.json({ limit: '6mb' })); app.use(express.static(path.join(__dirn
 const h = f => async (q, r) => { try { r.json((await f(q.body, q)) || { ok: 1 }); } catch (e) { r.status(400).json({ error: e.message }); } };
 const lst = (g, t) => g.channels.cache.filter(c => c.type === t).map(c => ({ id: c.id, name: c.name }));
 app.get('/api/state', h(async () => {
-  const g = gld(); if (!g) throw new Error('البوت مش موجود في السيرفر — اتأكد من GUILD_ID');
+  const g = gld(); if (!g) throw new Error('البوت مب موجود في السيرفر — تأكد من GUILD_ID');
   return {
     guild: { name: g.name, icon: g.iconURL(), members: g.memberCount, channels: g.channels.cache.size, roles: g.roles.cache.size, ping: client.ws.ping },
     text: lst(g, ChannelType.GuildText), voice: lst(g, ChannelType.GuildVoice), emojis: g.emojis.cache.map(e => ({ id: e.id, name: e.name, animated: e.animated })), cats: lst(g, ChannelType.GuildCategory),
@@ -798,14 +798,14 @@ app.get('/api/preview/:kind', async (q, r) => {
     const m = gld().members.me, name = m?.displayName || client.user.username, avatar = client.user.displayAvatarURL({ extension: 'png', size: 256 }), k = q.params.kind;
     const buf = k === 'welcome' ? await banner.welcomeBanner({ title: db.welcome.title, name, avatar, line: fill(db.welcome.line, m), design: db.welcome.design, frameBuf: dashApi.frameOf('welcome') })
       : k === 'boost' ? await banner.boostBanner({ title: fill(db.boost.title, m), name, avatar, line: fill(db.boost.line, m), design: db.boost.design, frameBuf: dashApi.frameOf('boost') })
-      : await banner.reviewCard({ name, avatar, stars: 4, text: 'خدمة ممتازة وسرعة في التسليم، أنصح فيهم بقوة! 💜\nشكراً NOVA STORE على التعامل الراقي.' });
+      : await banner.reviewCard({ name, avatar, stars: 4, text: 'خدمة ممتازة وسرعة في التسليم، أنصح فيهم بقوة! 💜\nشكراً Norv Store على التعامل الراقي.' });
     if (!buf) return r.status(404).end();
     r.type('png').send(buf);
   } catch { r.status(500).end(); }
 });
 app.post('/api/boost/test', h(async () => { const ch = gld().channels.cache.get(db.boost.channel); if (!ch) throw new Error('اختار روم البوست واحفظ الأول'); await sendBoost(gld().members.me, ch); }));
 app.post('/api/announce', h(async b => { await sendAnnounce(gld(), b); }));
-app.get('/api/announce/preview', async (q, r) => { try { const buf = await banner.panelCard({ title: String(q.query.title || 'عنوان الإعلان').slice(0, 100), sub: String(q.query.sub || '').slice(0, 140), chips: ['إعلان', 'NOVA STORE'] }); buf ? r.type('png').send(buf) : r.status(404).end(); } catch { r.status(500).end(); } });
+app.get('/api/announce/preview', async (q, r) => { try { const buf = await banner.panelCard({ title: String(q.query.title || 'عنوان الإعلان').slice(0, 100), sub: String(q.query.sub || '').slice(0, 140), chips: ['إعلان', 'Norv Store'] }); buf ? r.type('png').send(buf) : r.status(404).end(); } catch { r.status(500).end(); } });
 app.post('/api/suggest/panel', h(async b => { await sendSuggestPanel(b.channel); }));
 app.post('/api/welcome/test', h(async () => { const ch = gld().channels.cache.get(db.welcome.channel); if (!ch) throw new Error('اختار روم الترحيب واحفظ الأول'); await sendWelcome(gld().members.me, ch); }));
 app.get('/api/music/diag', h(async () => diag()));
@@ -829,12 +829,12 @@ app.post('/api/songs/upload', express.raw({ type: '*/*', limit: '30mb' }), h(asy
   if (!SONG_EXT.test(name)) throw new Error('الصيغ المدعومة: mp3 wav ogg m4a flac opus aac');
   const buf = q.body; if (!Buffer.isBuffer(buf) || buf.length < 1024) throw new Error('الملف فاضي أو غلط');
   const head = buf.slice(0, 12).toString('latin1');
-  if (!(/^ID3/.test(head) || buf[0] === 0xff || /^(RIFF|OggS|fLaC)/.test(head) || head.slice(4, 8) === 'ftyp' || buf[0] === 0x4f)) throw new Error('الملف مو ملف صوت صحيح');
+  if (!(/^ID3/.test(head) || buf[0] === 0xff || /^(RIFF|OggS|fLaC)/.test(head) || head.slice(4, 8) === 'ftyp' || buf[0] === 0x4f)) throw new Error('الملف مب ملف صوت صحيح');
   const dir = SONG_DIRS[SONG_DIRS.length - 1]; fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, name), buf);
 }));
 app.post('/api/songs/delete', h(async b => {
-  const s = listSongs().find(x => x.name === b.name); if (!s) throw new Error('الأغنية مش موجودة');
+  const s = listSongs().find(x => x.name === b.name); if (!s) throw new Error('الأغنية مب موجودة');
   if (!SONG_DIRS.some(d => path.dirname(s.file) === d)) throw new Error('غير مسموح');
   fs.rmSync(s.file, { force: true });
 }));
