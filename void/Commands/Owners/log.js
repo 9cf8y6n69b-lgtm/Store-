@@ -54,7 +54,7 @@ module.exports = {
     ],
 
     run: async (client, interaction, args = []) => {
-        // لو انكتب بالبريفكس (مو سلاش)
+        // لو انكتب بالبريفكس (مب سلاش)
         if (!interaction.options || typeof interaction.options.getSubcommand !== "function") {
             if (!interaction.member.permissions.has("ADMINISTRATOR")) return interaction.react("❌").catch(() => {});
             const LPx = require("../../utils/logPanel"), TYPES = require("../../Extras/logTypes"), sub = String(args[0] || "").toLowerCase(), gid = interaction.guild.id;

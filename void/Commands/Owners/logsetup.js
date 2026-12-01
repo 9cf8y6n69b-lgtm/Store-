@@ -106,7 +106,7 @@ async function logCommand(guild, member, channel, command, args, slash) {
 
         const file = await renderCard({ user: member.user, name: member.displayName, title: `أمر: ${command.name}`, rows }).catch(() => null);
 
-        const embed = new MessageEmbed().setColor("#4da3ff").setTitle(`أمر: ${command.name}`).setFooter(`NOVA STORE • ${guild.name}`).setTimestamp();
+        const embed = new MessageEmbed().setColor("#4da3ff").setTitle(`أمر: ${command.name}`).setFooter(`Norv Store • ${guild.name}`).setTimestamp();
 
         if (file && room.permissionsFor(guild.me).has("ATTACH_FILES")) {
             embed.setImage("attachment://cmd.png");
