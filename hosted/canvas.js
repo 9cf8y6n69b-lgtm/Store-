@@ -16,7 +16,7 @@ async function avatar(ctx, url, cx, cy, r) {
 }
 async function base(w, h, bgUrl) {
   const c = createCanvas(w, h), ctx = c.getContext('2d');
-  const bg = (bgUrl && await safeLoad(bgUrl)) || await safeLoad(assetPath('nova_bg.png'));
+  const bg = (bgUrl && await safeLoad(bgUrl)) || await safeLoad(assetPath('norv_bg.png'));
   if (bg) cover(ctx, bg, w, h); else { ctx.fillStyle = '#1a0d3a'; ctx.fillRect(0, 0, w, h); }
   const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(12,5,35,.35)'); g.addColorStop(1, 'rgba(12,5,35,.75)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
@@ -47,4 +47,4 @@ async function rankCard({ name, avatarURL, chatLevel, voiceLevel, rank, chatXp, 
   return c.toBuffer('image/png');
 }
 module.exports = { welcomeCard, rankCard };
-// تم صنع البوت بمتجر نوفا ستور • يوزر الاونر: .5yb.
+// تم صنع البوت بمتجر نورف ستور • يوزر الاونر: .5yb.

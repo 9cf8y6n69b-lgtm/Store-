@@ -7,7 +7,7 @@ const hb = require('./manager');
 const PK = require('./packages');
 const T = require('./templates');
 const sec = require('./secure');
-const EPH = 64, COLOR = 0x9b6bff, SIGN = 'تم صنع البوت بمتجر نوفا ستور • .5yb.';
+const EPH = 64, COLOR = 0x9b6bff, SIGN = 'تم صنع البوت بمتجر نورف ستور • .5yb.';
 let main = null;
 const ts = (ms) => Math.floor(ms / 1000);
 const jp = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
@@ -45,7 +45,7 @@ const commands = [
 const orderOf = (i) => { const n = i.options.getInteger?.('order'); return n ? getOrder(n) : adapt(St.byChannel(i.channelId)[0]); };
 
 function packagesEmbed() {
-  const e = E().setTitle('📦 باقات Nova Store').setDescription('كل باقة تحتوي اللي قبلها وزيادة 👇');
+  const e = E().setTitle('📦 باقات Norv Store').setDescription('كل باقة تحتوي اللي قبلها وزيادة 👇');
   for (const p of PK.list()) e.addFields({ name: `${p.emoji} باقة ${p.label}`, value: `${p.perks.map((x) => `• ${x}`).join('\n')}\n**الأنظمة:** ${p.templates.map(tLabel).join('، ')}` });
   return e;
 }
@@ -98,7 +98,7 @@ async function onPaid(guild, o, channel) {
     .setDescription(`${S('hosted_addbot_msg')}\n\n**المشتري:** <@${o.user_id}>`)
     .addFields({ name: '🧩 أنظمة بوتك', value: plan.templates.map(tLabel).join('\n') || '—', inline: true }, { name: '🔐 حقوقك', value: rightsText(plan.rights), inline: true }, { name: '⏳ مدة الاشتراك', value: `${plan.days} يوم`, inline: true });
   const staff = S('staff_role') ? `<@&${S('staff_role')}> ` : '';
-  await ch.send({ content: `<@${o.user_id}> ${staff}`, embeds: [e], components: [row(btn(`hbs_add:${o.id}`, 'أضف بوتك', ButtonStyle.Success, '🤖'))], allowedMentions: { users: [o.user_id], roles: S('staff_role') ? [S('staff_role')] : [] } });
+  await ch.send({ content: `<@${o.user_id}> ${staff}`, embeds: [e], components: [row(btn(`hbs_add:${o.id}`, 'أضف بوتك', ButtonStyle.Secondary, '🤖'))], allowedMentions: { users: [o.user_id], roles: S('staff_role') ? [S('staff_role')] : [] } });
 }
 
 // ============ التفاعلات ============
@@ -161,8 +161,8 @@ function registryEmbed(b) {
       { name: '🔗 رابط البوت', value: b.invite ? `[دعوة البوت](${b.invite})` : '—' }).setTimestamp();
 }
 const registryRow = (b) => [row(
-  b.suspended ? btn(`hbr:on:${b.id}`, 'تشغيل', ButtonStyle.Success, '✅') : btn(`hbr:off:${b.id}`, 'فصل البوت', ButtonStyle.Danger, '⛔'),
-  btn(`hbr:restart:${b.id}`, 'إعادة', ButtonStyle.Secondary, '🔄'), btn(`hbr:ext:${b.id}`, '+30 يوم', ButtonStyle.Primary, '⏳'), btn(`hbr:del:${b.id}`, 'حذف', ButtonStyle.Secondary, '🗑️'))];
+  b.suspended ? btn(`hbr:on:${b.id}`, 'تشغيل', ButtonStyle.Secondary, '✅') : btn(`hbr:off:${b.id}`, 'فصل البوت', ButtonStyle.Secondary, '⛔'),
+  btn(`hbr:restart:${b.id}`, 'إعادة', ButtonStyle.Secondary, '🔄'), btn(`hbr:ext:${b.id}`, '+30 يوم', ButtonStyle.Secondary, '⏳'), btn(`hbr:del:${b.id}`, 'حذف', ButtonStyle.Secondary, '🗑️'))];
 async function refreshOne(id) {
   try {
     const roomId = S('hosted_registry_channel'), b = hb.list().find((x) => x.id === id); if (!roomId || !b || !main) return;
@@ -203,4 +203,4 @@ function init(client) {
 }
 
 module.exports = { adapt, commands, onCommand, handle, onPaid, init, remind, refreshOne, refreshAll, packagesEmbed, hooks: { remind, registry: (id) => refreshOne(id), remindDays: () => S('hosted_remind_days') } };
-// تم صنع البوت بمتجر نوفا ستور • يوزر الاونر: .5yb.
+// تم صنع البوت بمتجر نورف ستور • يوزر الاونر: .5yb.

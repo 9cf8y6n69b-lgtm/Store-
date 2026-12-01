@@ -4,13 +4,13 @@ const BASE = ['welcome', 'autoreply', 'autorole', 'serverstats'];
 const GOLD = [...BASE, 'protection', 'logs', 'giveaway', 'suggestions', 'levels', 'line'];
 const DIAMOND = [...GOLD, 'tickets', 'moderation', 'economy', 'applications', 'music', 'ai'];
 const PACKAGES = {
-  bronze: { id: 'bronze', rank: 1, label: 'برونزي', emoji: '🥉', color: 0xcd7f32, templates: BASE, days: 30, price: 3,
+  bronze: { id: 'bronze', rank: 1, label: 'برونزي', emoji: '🥉', color: 0xcd7f32, templates: BASE, days: 30, price: 0,
     rights: { config: 1, power: 1, presence: 0, logs: 0, portal: 0 }, aiDaily: 0, support: 'دعم عادي',
     perks: ['4 أنظمة أساسية', 'اشتراك شهر', 'تشغيل وإيقاف من لوحتك'] },
-  gold: { id: 'gold', rank: 2, label: 'ذهبي', emoji: '🥇', color: 0xffd166, templates: GOLD, days: 90, price: 6,
+  gold: { id: 'gold', rank: 2, label: 'ذهبي', emoji: '🥇', color: 0xffd166, templates: GOLD, days: 90, price: 0,
     rights: { config: 1, power: 1, presence: 1, logs: 1, portal: 1 }, aiDaily: 0, support: 'دعم سريع',
     perks: ['11 نظام (حماية، لوق، قرعات، ليفل، خط تلقائي...)', 'اشتراك 3 أشهر', 'لوحة تحكم خاصة فيك', 'تغيير حالة البوت', 'سجل أحداث البوت'] },
-  diamond: { id: 'diamond', rank: 3, label: 'دايموند', emoji: '💎', color: 0x4cc9f0, templates: DIAMOND, days: 180, price: 10,
+  diamond: { id: 'diamond', rank: 3, label: 'دايموند', emoji: '💎', color: 0x4cc9f0, templates: DIAMOND, days: 180, price: 0,
     rights: { config: 1, power: 1, presence: 1, logs: 1, portal: 1 }, aiDaily: 200, support: 'دعم VIP أولوية',
     perks: ['كل الأنظمة (ميوزك، ذكاء اصطناعي، تذاكر، اقتصاد، إدارة...)', 'اشتراك 6 أشهر', 'لوحة تحكم كاملة', 'أولوية بالدعم وإعادة تشغيل تلقائية', 'ذكاء اصطناعي 200 رسالة/يوم'] },
 };
@@ -46,4 +46,4 @@ function planFor(order_) {
 }
 
 module.exports = { PACKAGES, get, list, templateOf, planFor };
-// تم صنع البوت بمتجر نوفا ستور • يوزر الاونر: .5yb.
+// تم صنع البوت بمتجر نورف ستور • يوزر الاونر: .5yb.

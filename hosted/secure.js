@@ -11,7 +11,7 @@ function encrypt(obj, pass) {
 }
 function decrypt(buf, pass) {
   let o; try { o = JSON.parse(buf.toString('utf8')); } catch { throw new Error('الملف غير صالح'); }
-  if (o.format !== 'nova-secrets') throw new Error('هذا ليس ملف أسرار Nova');
+  if (o.format !== 'nova-secrets') throw new Error('هذا ليس ملف أسرار Norv');
   try {
     const key = crypto.scryptSync(String(pass || ''), Buffer.from(o.salt, 'base64'), 32), d = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(o.iv, 'base64'));
     d.setAuthTag(Buffer.from(o.tag, 'base64'));
@@ -35,7 +35,7 @@ function verifyTotp(secret, code, now = Date.now()) {
   for (let d = -1; d <= 1; d++) if (crypto.timingSafeEqual(Buffer.from(hotp(secret, step + d)), Buffer.from(code))) return true;
   return false;
 }
-const otpauth = (secret, name) => `otpauth://totp/NovaStore:${encodeURIComponent(name)}?secret=${secret}&issuer=NovaStore`;
+const otpauth = (secret, name) => `otpauth://totp/NorvStore:${encodeURIComponent(name)}?secret=${secret}&issuer=NorvStore`;
 
 // سر المالك (خارج قاعدة البيانات)
 const OWNER = path.join(dirs.data, 'owner_totp.json');
@@ -48,4 +48,4 @@ const newKey = () => crypto.randomBytes(18).toString('base64url');
 const checkKey = (key, salt, hash) => { if (!key || !salt || !hash) return false; const a = Buffer.from(hashKey(String(key), salt), 'hex'), b = Buffer.from(hash, 'hex'); return a.length === b.length && crypto.timingSafeEqual(a, b); };
 
 module.exports = { encrypt, decrypt, newSecret, verifyTotp, hotp, otpauth, ownerSecret, setOwnerSecret, hashKey, newKey, checkKey };
-// تم صنع البوت بمتجر نوفا ستور • يوزر الاونر: .5yb.
+// تم صنع البوت بمتجر نورف ستور • يوزر الاونر: .5yb.

@@ -1,7 +1,7 @@
 // قوالب البوتات الجاهزة. كل قالب: { id, label, emoji, desc, intents, settings[], commands[], init(c), onInteraction(i,c) }
 // أنواع الإعدادات: text textarea number bool channel role category
 const D = require('discord.js');
-const SIGN = 'تم صنع البوت بمتجر نوفا ستور • .5yb.';
+const SIGN = 'تم صنع البوت بمتجر نورف ستور • .5yb.';
 // كل إيمبد ترسله البوتات المستضافة يحمل توقيع المتجر
 class EmbedBuilder extends D.EmbedBuilder { constructor(d) { super(d); this.setFooter({ text: SIGN }); } }
 const {
@@ -236,12 +236,12 @@ add({
   settings: [{ key: 'mod_role', label: 'رتبة مسموح لها بإدارة القرعات (غير الإدارة)', type: 'role' }],
   commands: [new SlashCommandBuilder().setName('giveaway').setDescription('نظام القرعات').setDefaultMemberPermissions(P.ManageGuild)
     .addSubcommand((s) => s.setName('start').setDescription('بدء قرعة').addStringOption((o) => o.setName('prize').setDescription('الجائزة').setRequired(true)).addStringOption((o) => o.setName('duration').setDescription('30m / 2h / 1d').setRequired(true)).addIntegerOption((o) => o.setName('winners').setDescription('عدد الفائزين').setMinValue(1).setMaxValue(20)))
-    .addSubcommand((s) => s.setName('end').setDescription('إنهاء الآن').addIntegerOption((o) => o.setName('id').setDescription('رقم القرعة').setRequired(true)))
+    .addSubcommand((s) => s.setName('end').setDescription('إنهاء الحين').addIntegerOption((o) => o.setName('id').setDescription('رقم القرعة').setRequired(true)))
     .addSubcommand((s) => s.setName('reroll').setDescription('إعادة سحب').addIntegerOption((o) => o.setName('id').setDescription('رقم القرعة').setRequired(true)))],
   init(c) {
     const st = () => c.kv.get('state', { next: 1, list: [] });
     const embed = (g) => new EmbedBuilder().setColor(g.status === 'active' ? 0xffd166 : 0x8d99ae).setTitle(`🎁 ${g.prize}`).setDescription([g.status === 'active' ? 'اضغط الزر للدخول!' : '🔒 **انتهت القرعة**', `⏰ ${g.status === 'active' ? 'تنتهي' : 'انتهت'}: <t:${ts(g.ends)}:R>`, `👑 المنظم: <@${g.host}>`, `🏆 الفائزين: **${g.winners}**`, `👥 المشاركون: **${g.entries.length}**`, g.status !== 'active' ? `🎉 ${g.winnerIds.length ? g.winnerIds.map((x) => `<@${x}>`).join(' ') : 'لا فائز'}` : ''].filter(Boolean).join('\n')).setFooter({ text: `قرعة #${g.id}` });
-    const comp = (g) => [row(btn(`hgw:${g.id}`, 'شارك', ButtonStyle.Success, '🎉').setDisabled(g.status !== 'active'))];
+    const comp = (g) => [row(btn(`hgw:${g.id}`, 'شارك', ButtonStyle.Secondary, '🎉').setDisabled(g.status !== 'active'))];
     c.end = async (guild, id, reroll) => {
       const s = st(), g = s.list.find((x) => x.id === id); if (!g) throw new Error('القرعة غير موجودة');
       if (!reroll && g.status !== 'active') throw new Error('القرعة منتهية'); if (reroll && g.status === 'active') throw new Error('القرعة ما انتهت');
@@ -298,7 +298,7 @@ add({
   init(c) {
     const cool = new Map();
     const emb = (s) => new EmbedBuilder().setColor(s.status === 'pending' ? COLOR : s.status === 'accepted' ? 0x06d6a0 : 0xef476f).setTitle(`💡 اقتراح #${s.id}`).setDescription(s.text).addFields({ name: 'الحالة', value: { pending: '⏳ قيد المراجعة', accepted: '✅ مقبول', rejected: '❌ مرفوض' }[s.status], inline: true }, { name: 'المقترح', value: `<@${s.user}>`, inline: true }).setTimestamp(s.created);
-    const comps = (s) => [row(btn(`hsg_up:${s.id}`, String(s.up.length), ButtonStyle.Success, '👍').setDisabled(s.status !== 'pending'), btn(`hsg_down:${s.id}`, String(s.down.length), ButtonStyle.Danger, '👎').setDisabled(s.status !== 'pending')), ...(s.status === 'pending' ? [row(btn(`hsg_acc:${s.id}`, 'قبول', ButtonStyle.Secondary, '✅'), btn(`hsg_rej:${s.id}`, 'رفض', ButtonStyle.Secondary, '❌'))] : [])];
+    const comps = (s) => [row(btn(`hsg_up:${s.id}`, String(s.up.length), ButtonStyle.Secondary, '👍').setDisabled(s.status !== 'pending'), btn(`hsg_down:${s.id}`, String(s.down.length), ButtonStyle.Secondary, '👎').setDisabled(s.status !== 'pending')), ...(s.status === 'pending' ? [row(btn(`hsg_acc:${s.id}`, 'قبول', ButtonStyle.Secondary, '✅'), btn(`hsg_rej:${s.id}`, 'رفض', ButtonStyle.Secondary, '❌'))] : [])];
     c.emb = emb; c.comps = comps;
     c.post = async (guild, userId, text) => {
       const room = ch(guild, c.cfg().suggest_channel); if (!room) throw new Error('روم الاقتراحات غير محدد');
@@ -395,7 +395,7 @@ add({
   async onInteraction(i, c) {
     const cfg = c.cfg();
     if (i.isChatInputCommand() && i.commandName === 'ticket-panel') {
-      await i.channel.send({ embeds: [new EmbedBuilder().setColor(COLOR).setTitle(cfg.panel_title).setDescription(cfg.panel_desc)], components: [row(btn('htk_open', 'افتح تذكرة', ButtonStyle.Success, '🎫'))] });
+      await i.channel.send({ embeds: [new EmbedBuilder().setColor(COLOR).setTitle(cfg.panel_title).setDescription(cfg.panel_desc)], components: [row(btn('htk_open', 'افتح تذكرة', ButtonStyle.Secondary, '🎫'))] });
       return i.reply({ content: '✅ تم', flags: EPH }), true;
     }
     if (!i.isButton() || !i.customId.startsWith('htk_')) return false;
@@ -407,7 +407,7 @@ add({
       const ow = [{ id: i.guild.id, deny: [P.ViewChannel] }, { id: i.user.id, allow: [P.ViewChannel, P.SendMessages, P.AttachFiles, P.ReadMessageHistory] }, { id: i.client.user.id, allow: [P.ViewChannel, P.SendMessages, P.ManageChannels, P.EmbedLinks, P.AttachFiles] }];
       if (cfg.staff_role) ow.push({ id: cfg.staff_role, allow: [P.ViewChannel, P.SendMessages, P.AttachFiles, P.ReadMessageHistory] });
       const room = await i.guild.channels.create({ name: `ticket-${i.user.username}`.slice(0, 90), type: ChannelType.GuildText, parent: cfg.category || undefined, topic: `ticket:${i.user.id}`, permissionOverwrites: ow });
-      await room.send({ content: `${i.user} ${cfg.staff_role ? `<@&${cfg.staff_role}>` : ''}`, embeds: [new EmbedBuilder().setColor(COLOR).setTitle('🎫 تذكرتك').setDescription('اشرح مشكلتك وسيرد عليك الفريق قريباً.')], components: [row(btn('htk_close', 'إغلاق', ButtonStyle.Danger, '🔒'))] });
+      await room.send({ content: `${i.user} ${cfg.staff_role ? `<@&${cfg.staff_role}>` : ''}`, embeds: [new EmbedBuilder().setColor(COLOR).setTitle('🎫 تذكرتك').setDescription('اشرح مشكلتك وسيرد عليك الفريق قريباً.')], components: [row(btn('htk_close', 'إغلاق', ButtonStyle.Secondary, '🔒'))] });
       return i.editReply(`✅ تم فتح تذكرتك: ${room}`), true;
     }
     if (i.customId === 'htk_close') {
@@ -507,7 +507,7 @@ add({
   async onInteraction(i, c) {
     const cfg = c.cfg(), qs = String(cfg.questions).split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 5);
     if (i.isChatInputCommand() && i.commandName === 'apply-panel') {
-      await i.channel.send({ embeds: [new EmbedBuilder().setColor(COLOR).setTitle(cfg.panel_title).setDescription(cfg.panel_desc)], components: [row(btn('hap_open', 'قدّم الآن', ButtonStyle.Success, '📝'))] });
+      await i.channel.send({ embeds: [new EmbedBuilder().setColor(COLOR).setTitle(cfg.panel_title).setDescription(cfg.panel_desc)], components: [row(btn('hap_open', 'قدّم الحين', ButtonStyle.Secondary, '📝'))] });
       return i.reply({ content: '✅ تم', flags: EPH }), true;
     }
     if (i.isButton() && i.customId === 'hap_open') {
@@ -518,8 +518,8 @@ add({
     if (i.isModalSubmit() && i.customId === 'hap_modal') {
       const room = ch(i.guild, cfg.review_channel); if (!room) return i.reply({ content: '❌ روم المراجعة غير محدد', flags: EPH }), true;
       const e = new EmbedBuilder().setColor(0xffd166).setTitle('📥 طلب تقديم جديد').setDescription(`المتقدم: ${i.user} (\`${i.user.id}\`)`).setTimestamp().addFields(qs.map((q, n) => ({ name: q.slice(0, 250), value: (i.fields.getTextInputValue(`q${n}`) || '—').slice(0, 1000) })));
-      await room.send({ embeds: [e], components: [row(btn(`hap_acc:${i.user.id}`, 'قبول', ButtonStyle.Success, '✅'), btn(`hap_rej:${i.user.id}`, 'رفض', ButtonStyle.Danger, '❌'))] });
-      return i.reply({ content: '✅ تم إرسال طلبك، بيوصلك رد بالخاص.', flags: EPH }), true;
+      await room.send({ embeds: [e], components: [row(btn(`hap_acc:${i.user.id}`, 'قبول', ButtonStyle.Secondary, '✅'), btn(`hap_rej:${i.user.id}`, 'رفض', ButtonStyle.Secondary, '❌'))] });
+      return i.reply({ content: '✅ تم إرسال طلبك، يوصلك رد بالخاص.', flags: EPH }), true;
     }
     if (i.isButton() && /^hap_(acc|rej):/.test(i.customId)) {
       if (!isMod(i.member, cfg)) return i.reply({ content: '❌ للإدارة فقط', flags: EPH }), true;
@@ -668,4 +668,4 @@ add({
 const get = (id) => R[id];
 const meta = () => Object.values(R).map((t) => ({ id: t.id, label: t.label, emoji: t.emoji, desc: t.desc, intents: t.intents || [], commands: (t.commands || []).map((x) => x.toJSON().name), settings: t.settings || [] }));
 module.exports = { get, meta, parseRules, lvl };
-// تم صنع البوت بمتجر نوفا ستور • يوزر الاونر: .5yb.
+// تم صنع البوت بمتجر نورف ستور • يوزر الاونر: .5yb.

@@ -211,4 +211,4 @@ function init(h) {
 }
 
 module.exports = { suspend, clientOf, init, list, view, get, create, update, remove, start, stop, restart, logsOf, guildInfo, templates: () => T.meta() };
-// تم صنع البوت بمتجر نوفا ستور • يوزر الاونر: .5yb.
+// تم صنع البوت بمتجر نورف ستور • يوزر الاونر: .5yb.
