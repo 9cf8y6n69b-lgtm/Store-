@@ -57,7 +57,7 @@ async function designCard(kind, host) {
 
   img.onclick = e => { const b = img.getBoundingClientRect(); const k = img.naturalWidth / b.width; set('avatar.x', Math.round((e.clientX - b.left) * k)); set('avatar.y', Math.round((e.clientY - b.top) * k)); sync(); };
 
-  const frameSel = (() => { const s = E('select'); [['default', 'الإطار الافتراضي (NOVA STORE)'], ['custom', 'صورتي المرفوعة'], ['none', 'بدون إطار (لون فقط)']].forEach(([v, n]) => s.append(E('option', { value: v }, n))); s.value = D.frame; s.onchange = () => { if (s.value === 'custom' && !hasFrame) { toast('ارفع صورة أول', true); s.value = D.frame; return; } set('frame', s.value); }; return s; })();
+  const frameSel = (() => { const s = E('select'); [['default', 'الإطار الافتراضي (Norv Store)'], ['custom', 'صورتي المرفوعة'], ['none', 'بدون إطار (لون فقط)']].forEach(([v, n]) => s.append(E('option', { value: v }, n))); s.value = D.frame; s.onchange = () => { if (s.value === 'custom' && !hasFrame) { toast('ارفع صورة أول', true); s.value = D.frame; return; } set('frame', s.value); }; return s; })();
   const controls = E('div', {});
   const groups = [];
   const g = (title, ...kids) => { const el = E('div', { class: 'grp' }, E('h4', {}, title), ...kids); controls.append(el); return el; };
@@ -113,7 +113,7 @@ mkTab('vtickets', 'التكت المتقدم', 'طلب ← قبول/رفض ← �
     const del = E('button', { class: 'ib', type: 'button', html: ic('trash') }); del.onclick = () => { c.categories.splice(k, 1); drawCats(); };
     catsBox.append(E('div', { class: 'vrow' }, em, nm, ds, rl, del)); }); };
   drawCats();
-  const imgCard = (kind, label) => E('div', { class: 'grp' }, E('h4', {}, label), E('div', { class: 'sub', style: 'margin-bottom:8px' }, hasImg[kind] ? 'صورة مخصصة مرفوعة' : 'الصورة الافتراضية (NOVA STORE)'),
+  const imgCard = (kind, label) => E('div', { class: 'grp' }, E('h4', {}, label), E('div', { class: 'sub', style: 'margin-bottom:8px' }, hasImg[kind] ? 'صورة مخصصة مرفوعة' : 'الصورة الافتراضية (Norv Store)'),
     E('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, btn('رفع صورة', 'img', async () => { const data = await new Promise(ok => pickFile(ok)); await post('v/tickets/image', { kind, data }); hasImg[kind] = true; toast('انرفعت الصورة'); load(); }, ghost), btn('حذف المخصصة', 'trash', async () => { await post('v/tickets/image', { kind, clear: true }); hasImg[kind] = false; toast('رجعت للافتراضية'); load(); }, ghost)));
   const emo = E('pre', { class: 'sub', style: 'white-space:pre-wrap' });
   body.replaceChildren(
@@ -133,7 +133,7 @@ mkTab('vtickets', 'التكت المتقدم', 'طلب ← قبول/رفض ← �
     E('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin-top:16px' },
       btn('حفظ', 'save', async () => { await post('v/tickets', c); toast('انحفظت الإعدادات'); }),
       btn('إرسال اللوحة', 'send', async () => { await post('v/tickets', c); await post('v/tickets/send', { channelId: c.panelChannelId }); toast('انرسلت اللوحة'); }, ghost),
-      btn('تحديث إيموجيات NOVA STORE (استبدال القديم)', 'plus', async () => { if (!confirm('يحذف إيموجيات البوت القديمة ويرفع التصميم الجديد (ثابتة ومتحركة). يستغرق دقيقة أو أكثر. تكمل؟')) return; const rep = await post('v/emojis', { replace: true }); emo.textContent = `انضاف: ${rep.created.length} • فشل: ${rep.failed.length}\n` + rep.failed.slice(0, 5).join('\n'); }, ghost),
+      btn('تحديث إيموجيات Norv Store (استبدال القديم)', 'plus', async () => { if (!confirm('يحذف إيموجيات البوت القديمة ويرفع التصميم الجديد (ثابتة ومتحركة). يستغرق دقيقة أو أكثر. تكمل؟')) return; const rep = await post('v/emojis', { replace: true }); emo.textContent = `انضاف: ${rep.created.length} • فشل: ${rep.failed.length}\n` + rep.failed.slice(0, 5).join('\n'); }, ghost),
       btn('رفع الناقص فقط', 'plus', async () => { const rep = await post('v/emojis'); emo.textContent = `انضاف: ${rep.created.length} • موجود: ${rep.existed.length} • فشل: ${rep.failed.length}\n` + rep.failed.slice(0, 5).join('\n'); }, ghost)), emo);
 });
 
@@ -203,7 +203,7 @@ mkTab('vline', 'الخط', 'أي رسالة في الرومات المحددة (
   const draw = () => { list.replaceChildren(); r.rooms.forEach(id => {
     const x = E('button', { class: 'ib', type: 'button', html: ic('trash') }); x.onclick = () => dl(x, async () => { r.rooms = r.rooms.filter(i => i !== id); await save('انحذف الروم'); load(); });
     list.append(E('div', { class: 'row' }, E('div', { class: 'tile', html: ic('hash') }), E('div', {}, '#' + nameOf(id)), x)); });
-    if (!r.rooms.length) list.append(E('div', { class: 'sub' }, 'ما فيه رومات للخط لسه')); };
+    if (!r.rooms.length) list.append(E('div', { class: 'sub' }, 'ما فيه رومات للخط للحين')); };
   draw();
   const url = E('input', { type: 'text', dir: 'ltr', placeholder: 'رابط صورة الخط (اختياري)' }); url.value = r.lineUrl || ''; url.oninput = () => r.lineUrl = url.value;
   body.replaceChildren(
@@ -226,7 +226,7 @@ mkTab('vxp', 'الخبرة والمستويات', 'خبرة من الشات وا
   body.replaceChildren(E('div', { class: 'two' }, E('div', { class: 'card' }, E('h3', { html: ic('star') + 'الإعدادات' }), row('star', 'تفعيل الخبرة', 'رسالة = 15-25 XP كل دقيقة، فويس = 10 XP/دقيقة', toggle(c.enabled !== false, v => c.enabled = v)),
       field('روم إعلان اللفل (فاضي = نفس روم الرسالة)', sel(chans(), c.levelChannelId, v => c.levelChannelId = v || null, 'نفس الروم')), E('div', { class: 'sub', style: 'margin:10px 0 6px' }, 'مكافآت الرتب'), box,
       E('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, btn('إضافة مكافأة', 'plus', async () => { c.rewards.push({ level: 5, roleId: '' }); draw(); }, ghost), btn('حفظ', 'save', async () => { await post('v/xp', { enabled: c.enabled !== false, levelChannelId: c.levelChannelId, rewards: c.rewards }); toast('انحفظ'); }))),
-    E('div', { class: 'card' }, E('h3', { html: ic('user') + 'أعلى 10' }), ...(r.top.length ? r.top.map((t, i) => E('div', { class: 'row' }, E('div', {}, `${i + 1}. ${t.name}`, E('small', {}, `${t.xp} XP`)), E('span', { class: 'tag' }, 'لفل ' + t.level))) : [E('div', { class: 'sub' }, 'لسه ما فيه أحد')]))));
+    E('div', { class: 'card' }, E('h3', { html: ic('user') + 'أعلى 10' }), ...(r.top.length ? r.top.map((t, i) => E('div', { class: 'row' }, E('div', {}, `${i + 1}. ${t.name}`, E('small', {}, `${t.xp} XP`)), E('span', { class: 'tag' }, 'لفل ' + t.level))) : [E('div', { class: 'sub' }, 'للحين ما فيه أحد')]))));
 });
 
 // ── أغاني الملفات (داخل صفحة الأغاني): رفع، تشغيل، حذف
@@ -310,7 +310,8 @@ mkTab('vstore', 'المتجر', 'المنتجات والأسعار والكوب�
       const del = E('button', { class: 'ib', type: 'button', html: ic('trash') }); del.onclick = () => { P.splice(k, 1); drawP(); };
       // ملف البوت: اسم + رفع ملف، يتسلّم للعميل تلقائياً بعد تأكيد الدفع
       const bn = E('input', { type: 'text', placeholder: 'اسم البوت عند التسليم (اختياري)' }); bn.value = x.botName || ''; bn.oninput = () => x.botName = bn.value;
-      const fileRow = E('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 12px;padding:8px 10px;border:1px dashed var(--line);border-radius:12px' }, E('span', {}, '📦'), bn);
+      const md = sel([{ id: 'run', name: 'يشتغل للعميل (توكن + سيرفر)' }, { id: 'send', name: 'يرسل الملف للعميل' }], x.mode || 'run', v => x.mode = v);
+      const fileRow = E('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 12px;padding:8px 10px;border:1px dashed var(--line);border-radius:12px' }, E('span', {}, '📦'), bn, md);
       if (x.id > 0) {
         const up = E('input', { type: 'file', style: 'display:none' });
         up.onchange = async () => { const f = up.files[0]; if (!f) return; if (f.size > 25 * 1024 * 1024) return toast('الملف أكبر من 25MB', true); try { const res = await fetch('/api/v/store/botfile?id=' + x.id + '&name=' + encodeURIComponent(f.name), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: f }); const j = await res.json(); if (!res.ok) throw new Error(j.error || 'فشل الرفع'); x.file = j.file; toast('انرفع الملف'); drawP(); } catch (e) { toast(e.message, true); } };
@@ -321,10 +322,29 @@ mkTab('vstore', 'المتجر', 'المنتجات والأسعار والكوب�
       return E('div', {}, E('div', { class: 'srow' }, em, nm, mo, ct, toggle(x.active !== false, v => x.active = v), del), fileRow);
     }));
   }; drawP();
-  const pCard = E('div', { class: 'card' }, E('h3', { html: ic('panel') + 'المنتجات والأسعار (بأشهر النيترو)' }),
-    E('div', { class: 'hint' }, 'الإيموجي · الاسم · عدد الأشهر · القسم · مفعّل. الباقات اختر لها قسم "الباقات".'), pBox,
+  // إضافة بوت جديد بخطوة وحدة: الاسم + الملف + المدة
+  const qa = { name: '', botName: '', months: '', mode: 'run', file: null };
+  const qi = (k, ph, type = 'text') => { const i = E('input', { type, placeholder: ph }); i.oninput = () => qa[k] = i.value; return i; };
+  const qf = E('input', { type: 'file', accept: '.zip,.js' }); qf.onchange = () => qa.file = qf.files[0] || null;
+  const quick = E('div', { class: 'grp', style: 'margin-bottom:14px' }, E('h4', {}, '➕ إضافة بوت جديد'),
+    E('div', { class: 'two' }, qi('name', 'اسم المنتج (يظهر للعميل)'), qi('botName', 'اسم البوت (اختياري)')),
+    E('div', { class: 'two' }, qi('months', 'المدة/السعر بالأشهر (مثال 1 أو 0.5)', 'number'), sel([{ id: 'run', name: 'يشتغل للعميل (يطلب توكن وايدي سيرفر)' }, { id: 'send', name: 'يرسل الملف للعميل' }], 'run', v => qa.mode = v)),
+    field('ملف البوت (zip فيه index.js، أو ملف js)', qf),
+    E('div', { class: 'hint' }, 'لو داخل الملف لوحة تحكم (سيرفر ويب)، تتولّد للعميل لوحة خاصة تلقائي. تقدر تحط ملف norv.json فيه {"entry":"index.js","dashboard":true}.'),
+    btn('إضافة المنتج', 'plus', async () => {
+      if (!qa.name.trim()) throw new Error('اكتب اسم المنتج'); if (!qa.file) throw new Error('اختر ملف البوت');
+      if (qa.file.size > 60 * 1024 * 1024) throw new Error('الملف أكبر من 60MB');
+      const res = await post('v/store/products', { list: [...P, { id: 0, category: 'basic', name: qa.name.trim(), botName: qa.botName.trim(), months: Number(qa.months) || 0, emoji: '🤖', active: true, mode: qa.mode }] });
+      const mine = res.list.filter(x => x.name === qa.name.trim()).pop(); if (!mine) throw new Error('ما انحفظ المنتج');
+      const up = await fetch('/api/v/store/botfile?id=' + mine.id + '&name=' + encodeURIComponent(qa.file.name), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: qa.file });
+      const j = await up.json(); if (!up.ok) throw new Error(j.error || 'فشل رفع الملف');
+      toast('انضاف المنتج مع الملف'); load();
+    }));
+  const pCard = E('div', { class: 'card' }, E('h3', { html: ic('panel') + 'المنتجات والأسعار' }), quick,
+    E('div', { class: 'hint' }, 'الإيموجي · الاسم · المدة/السعر بالأشهر · القسم · مفعّل. تحت كل منتج: اسم البوت ونوع التسليم والملف.'), pBox,
     E('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, btn('إضافة منتج', 'plus', async () => { P.push({ id: 0, category: 'basic', name: '', months: 1, emoji: '🤖', active: true }); drawP(); }, ghost),
-      btn('حفظ المنتجات', 'save', async () => { await post('v/store/products', { list: P }); toast('انحفظت المنتجات'); load(); })));
+      btn('حفظ المنتجات', 'save', async () => { await post('v/store/products', { list: P }); toast('انحفظت المنتجات'); load(); }),
+      btn('حذف كل المنتجات', 'trash', async () => { if (!confirm('تحذف كل المنتجات وملفاتها؟')) return; for (const x of P) if (x.file) await post('v/store/botfile/delete', { id: x.id }).catch(() => {}); await post('v/store/products', { list: [] }); toast('انحذفت كل المنتجات'); load(); }, ghost)));
 
   // الكوبونات
   const cBox = E('div'), drawC = () => {
@@ -342,7 +362,7 @@ mkTab('vstore', 'المتجر', 'المنتجات والأسعار والكوب�
 
   // الطلبات
   const oCard = E('div', { class: 'card' }, E('h3', { html: ic('logs') + 'آخر الطلبات' }),
-    ...(r.orders.length ? r.orders.map(o => E('div', { class: 'ord' }, E('b', {}, '#' + o.id), E('div', {}, o.user + ' — ' + o.items, E('small', {}, o.statusText + ' • ' + o.months + ' شهر • ' + o.amount + (o.stars ? ' • ' + '⭐'.repeat(o.stars) : ''))), E('small', {}, new Date(o.created).toLocaleDateString('ar')))) : [E('div', { class: 'sub' }, 'ما فيه طلبات لسه — العميل يفتح تكت ويضغط زر 🛒 المتجر والشراء')]));
+    ...(r.orders.length ? r.orders.map(o => E('div', { class: 'ord' }, E('b', {}, '#' + o.id), E('div', {}, o.user + ' — ' + o.items, E('small', {}, o.statusText + ' • ' + o.months + ' شهر • ' + o.amount + (o.stars ? ' • ' + '⭐'.repeat(o.stars) : ''))), E('small', {}, new Date(o.created).toLocaleDateString('ar')))) : [E('div', { class: 'sub' }, 'ما فيه طلبات للحين — العميل يفتح تكت ويضغط زر 🛒 المتجر والشراء')]));
   const tCard = r.staff.length ? E('div', { class: 'card' }, E('h3', { html: ic('user') + 'أفضل الستاف' }), ...r.staff.map((t, i) => E('div', { class: 'row' }, E('div', {}, `${i + 1}. ${t.name}`, E('small', {}, `أكّد دفع ${t.paid} • سلّم ${t.delivered}`)), E('span', { class: 'tag' }, t.points + ' نقطة')))) : '';
 
   body.replaceChildren(
@@ -364,7 +384,7 @@ mkTab('vsubs', 'الاشتراكات', 'لوحة «اشتراكاتي» بصور
       E('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin-top:12px' }, btn('حفظ', 'save', async () => { await post('v/subs/cfg', { cfg: c }); toast('انحفظت'); }))),
     E('div', { class: 'card' }, E('h3', { html: ic('send') + 'إرسال اللوحة' }), field('الروم', sel(chans(), panelCh, v => panelCh = v, 'اختار روم')),
       E('div', { class: 'hint' }, 'أو اكتب /subspanel في أي روم. العضو يكتب /mysubs لو يبي يشوف اشتراكاته سريع.'),
-      btn('إرسال اللوحة', 'send', async () => { if (!panelCh) throw new Error('اختار روم'); await post('v/subs/cfg', { cfg: c }); await post('v/subs/panel', { channel: panelCh }); toast('اتبعتت اللوحة'); }),
+      btn('إرسال اللوحة', 'send', async () => { if (!panelCh) throw new Error('اختار روم'); await post('v/subs/cfg', { cfg: c }); await post('v/subs/panel', { channel: panelCh }); toast('انرسلت اللوحة'); }),
       field('التذكير في الخاص قبل الانتهاء بكم يوم', days), field('رتبة تتنبّه لطلبات التجديد والإلغاء (في روم لوق المتجر)', sel(roles(), c.pingRole, v => c.pingRole = v, 'بدون'))));
   // إضافة يدوية
   const f = { userId: '', name: '', emoji: '🤖', days: 30 };
@@ -382,16 +402,16 @@ mkTab('vsubs', 'الاشتراكات', 'لوحة «اشتراكاتي» بصور
 });
 
 // ── الإعلانات (صورة مصممة + إمبيد + منشن)
-mkTab('vannounce', 'الإعلانات', 'إعلان بصورة NOVA STORE مصممة تلقائي مع منشن رتبة أو everyone', 'mega', async function load() {
+mkTab('vannounce', 'الإعلانات', 'إعلان بصورة Norv Store مصممة تلقائي مع منشن رتبة أو everyone', 'mega', async function load() {
   const body = $('#vannounce .body'); await state();
-  const f = { channel: '', mention: '', title: '', sub: '', text: '', color: '#9b6bff', imageUrl: '', banner: true, btnLabel: '', btnUrl: '' };
+  const f = { channel: '', mention: '', title: '', sub: '', text: '', color: '#d9c3a0', imageUrl: '', banner: true, btnLabel: '', btnUrl: '' };
   const inp = (k, label, ph = '', area = false) => { const i = E(area ? 'textarea' : 'input', area ? { style: 'min-height:110px' } : { type: 'text', placeholder: ph }); i.value = f[k]; i.oninput = () => { f[k] = i.value; if (k === 'title' || k === 'sub') pv(); }; return field(label, i); };
   const img = E('img', { class: 'banner', alt: '' }); let tm; const pv = () => { clearTimeout(tm); tm = setTimeout(() => { img.src = '/api/announce/preview?title=' + encodeURIComponent(f.title || 'عنوان الإعلان') + '&sub=' + encodeURIComponent(f.sub || '') + '&t=' + Date.now(); }, 300); }; pv();
   const ment = [{ id: 'everyone', name: '@everyone' }, { id: 'here', name: '@here' }, ...roles()];
   body.replaceChildren(img, E('div', { class: 'two' },
     E('div', { class: 'card' }, field('الروم', sel(chans(), f.channel, v => f.channel = v, 'اختار روم')), field('منشن', sel(ment, f.mention, v => f.mention = v, 'بدون منشن')),
       inp('title', 'العنوان (يظهر في الصورة)'), inp('sub', 'سطر صغير في الصورة (اختياري)'), row('img', 'صورة مصممة تلقائي', 'لو طفيتها أو حطيت رابط صورة تستخدم الرابط', toggle(true, v => f.banner = v))),
-    E('div', { class: 'card' }, inp('text', 'نص الإعلان', '', true), inp('imageUrl', 'رابط صورة بدل المصممة (اختياري)', 'https://...'), inp('color', 'لون الإمبيد', '#9b6bff'),
+    E('div', { class: 'card' }, inp('text', 'نص الإعلان', '', true), inp('imageUrl', 'رابط صورة بدل المصممة (اختياري)', 'https://...'), inp('color', 'لون الإمبيد', '#d9c3a0'),
       E('div', { class: 'two' }, inp('btnLabel', 'نص الزر (اختياري)'), inp('btnUrl', 'رابط الزر', 'https://...')),
       btn('نشر الإعلان', 'send', async () => { await post('announce', f); toast('تم نشر الإعلان'); }))));
 });
@@ -410,7 +430,7 @@ mkTab('vgw', 'القرعات', 'قرعات بزر مشاركة، مع شرط ر�
   const list = E('div', { class: 'card' }, E('h3', { html: ic('logs') + 'القرعات' }), ...(r.giveaways.length ? r.giveaways.map(g => {
     const act = (txt, path, danger) => { const b = E('button', { class: 'btn', type: 'button', style: ghost + (danger ? ';color:#ff6b6b' : '') }, txt); b.onclick = async () => { try { await post(path, { id: g.id }); toast('تم'); load(); } catch (e) { toast(e.message, true); } }; return b; };
     return E('div', { class: 'row' }, E('div', {}, `#${g.id} 🎁 ${g.prize}`, E('small', {}, `${g.status === 'active' ? 'جارية • تنتهي ' + new Date(g.ends).toLocaleString('ar') : 'منتهية • الفائزون: ' + (g.winnerIds.join('، ') || 'لا أحد')} • 👥 ${g.entries} • #${g.channel}`)),
-      E('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, ...(g.status === 'active' ? [act('إنهاء الآن', 'v/gw/end')] : [act('سحب جديد', 'v/gw/reroll')]), act('حذف', 'v/gw/delete', true)));
+      E('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, ...(g.status === 'active' ? [act('إنهاء الحين', 'v/gw/end')] : [act('سحب جديد', 'v/gw/reroll')]), act('حذف', 'v/gw/delete', true)));
   }) : [E('div', { class: 'sub' }, 'ما فيه قرعات')]));
   body.replaceChildren(make, cfg, list);
 });
@@ -435,7 +455,7 @@ mkTab('var', 'الردود التلقائية', 'البوت يرد تلقائي 
 });
 
 // ── رتب الأزرار
-mkTab('vrp', 'رتب الأزرار', 'لوحة أزرار: العضو يضغط ياخذ الرتبة ويضغط تاني يشيلها', 'tag', async function load() {
+mkTab('vrp', 'رتب الأزرار', 'لوحة أزرار: العضو يضغط ياخذ الرتبة ويضغط مرة ثانية يشيلها', 'tag', async function load() {
   const body = $('#vrp .body'); await state();
   const r = await api('v/community'), f = { channel: '', title: '🏷️ اختر رتبك', description: '', mode: 'toggle', roles: [{ roleId: '', label: '', emoji: '' }] };
   const box = E('div'), draw = () => box.replaceChildren(...f.roles.map((x, k) => {
@@ -451,7 +471,7 @@ mkTab('vrp', 'رتب الأزرار', 'لوحة أزرار: العضو يضغط 
     field('طريقة الاختيار', sel([{ id: 'toggle', name: 'أي عدد من الرتب' }, { id: 'single', name: 'رتبة وحدة فقط' }], f.mode, v => f.mode = v)), box,
     E('div', { class: 'hint' }, 'ممنوع توزيع رتب فيها صلاحيات إدارية.'),
     E('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, btn('إضافة رتبة', 'plus', async () => { if (f.roles.length < 25) { f.roles.push({ roleId: '', label: '', emoji: '' }); draw(); } }, ghost),
-      btn('إرسال اللوحة', 'send', async () => { await post('v/rp/create', { ...f, roles: f.roles.filter(x => x.roleId) }); toast('اتبعتت اللوحة'); load(); })));
+      btn('إرسال اللوحة', 'send', async () => { await post('v/rp/create', { ...f, roles: f.roles.filter(x => x.roleId) }); toast('انرسلت اللوحة'); load(); })));
   const list = E('div', { class: 'card' }, E('h3', { html: ic('logs') + 'اللوحات المرسلة' }), ...(r.panels.length ? r.panels.map(p => {
     const rs = E('button', { class: 'btn', type: 'button', style: ghost }, 'تحديث'); rs.onclick = async () => { try { await post('v/rp/resend', { id: p.id }); toast('تم'); } catch (e) { toast(e.message, true); } };
     const dl = E('button', { class: 'btn', type: 'button', style: ghost + ';color:#ff6b6b' }, 'حذف'); dl.onclick = async () => { if (!confirm('تحذف اللوحة؟')) return; await post('v/rp/delete', { id: p.id }); load(); };
@@ -472,8 +492,8 @@ mkTab('vbl', 'القائمة السوداء', 'ممنوع من المتجر وا
     E('div', { class: 'card' }, E('h3', { html: ic('logs') + 'القائمة' }), ...(r.blacklist.length ? r.blacklist.map(x => { const d = E('button', { class: 'ib', type: 'button', html: ic('trash') }); d.onclick = async () => { await post('v/bl/remove', { id: x.id }); load(); }; return E('div', { class: 'row' }, E('div', {}, '🚫 ' + x.name, E('small', {}, `${x.id} • ${x.reason || 'بدون سبب'}`)), d); }) : [E('div', { class: 'sub' }, 'القائمة فاضية')])));
 });
 
-// ── القوانين والسياسات (صور NOVA STORE)
-mkTab('vinfo', 'القوانين والسياسات', 'عدّل البنود وتتولد صورة مرتبة بتصميم NOVA STORE وترسلها لأي روم', 'file', async function load() {
+// ── القوانين والسياسات (صور Norv Store)
+mkTab('vinfo', 'القوانين والسياسات', 'عدّل البنود وتتولد صورة مرتبة بتصميم Norv Store وترسلها لأي روم', 'file', async function load() {
   const body = $('#vinfo .body'); await state();
   const r = await api('v/info'); let key = Object.keys(r.labels)[0], ch = '';
   const host = E('div'), draw = () => {
@@ -491,7 +511,7 @@ mkTab('vinfo', 'القوانين والسياسات', 'عدّل البنود و�
         btn('إضافة بند', 'plus', async () => { if (d.items.length < 12) { d.items.push({ h: '', t: '' }); drawI(); } }, ghost),
         btn('حفظ وتحديث الصورة', 'save', async () => { await post('v/info/save', { key, data: d }); r.content[key] = d; toast('انحفظ'); draw(); }),
         btn('رجوع للافتراضي', 'x', async () => { if (!confirm('ترجع النص الافتراضي؟')) return; await post('v/info/reset', { key }); const n = await api('v/info'); r.content = n.content; draw(); }, ghost))),
-      E('div', { class: 'card' }, field('إرسال الصورة في روم', sel(chans(), ch, v => ch = v, 'اختار روم')), btn('إرسال', 'send', async () => { if (!ch) throw new Error('اختار روم'); await post('v/info/send', { key, channel: ch }); toast('اتبعتت'); })));
+      E('div', { class: 'card' }, field('إرسال الصورة في روم', sel(chans(), ch, v => ch = v, 'اختار روم')), btn('إرسال', 'send', async () => { if (!ch) throw new Error('اختار روم'); await post('v/info/send', { key, channel: ch }); toast('انرسلت'); })));
   };
   body.replaceChildren(field('النوع', sel(Object.entries(r.labels).map(([id, name]) => ({ id, name })), key, v => { key = v; draw(); })), host); draw();
 });
@@ -558,6 +578,46 @@ mkTab('vhost', 'الاستضافة', 'شغّل بوتات العملاء بأن�
     E('div', { class: 'hint', style: 'margin-bottom:12px' }, `بوابة العميل: ${location.origin}/portal (رقم البوت + المفتاح)`), settings, add, list);
 });
 
+// ── المشتركين: البوتات اللي اشتراها العملاء (تشغيل، إطفاء، حالة البوت، لوحة، سجل)
+mkTab('vinst', 'المشتركين', 'بوتات العملاء الشغّالة من الملفات: تشغيل وإطفاء وتغيير حالة البوت ولوحة كل بوت', 'users', async function load() {
+  const body = $('#vinst .body'); await state();
+  const r = await api('v/inst');
+  const ST = { online: '🟢 شغّال', starting: '🟡 يبدأ', stopped: '⚪ مطفي', error: '🔴 فيه خطأ' };
+  const stat = (n, label, icon) => E('div', { class: 'stat' }, E('div', { class: 'tile', html: ic(icon) }), E('div', {}, E('b', {}, String(n)), E('span', {}, label)));
+  const mk = (b) => {
+    const act = (txt, action, extra = {}, danger) => { const x = E('button', { class: 'btn', type: 'button', style: ghost + (danger ? ';color:#ff6b6b' : '') }, txt); x.onclick = async () => { if (action === 'remove' && !confirm('تحذف البوت والاشتراك نهائياً؟')) return; try { const res = await post('v/inst/action', { id: b.id, action, ...extra }); if (res.pass) alert('كلمة السر الجديدة: ' + res.pass); toast('تم'); load(); } catch (e) { toast(e.message, true); } }; return x; };
+    const pres = { status: b.presence.status, type: b.presence.type, text: b.presence.text, url: b.presence.url || '' };
+    const edit = E('div', { style: 'display:none;margin-top:10px' }), logs = E('pre', { style: 'display:none;max-height:260px;overflow:auto;background:var(--s2);padding:10px;border-radius:12px;font-size:12px;direction:ltr;white-space:pre-wrap' });
+    const pBtn = E('button', { class: 'btn', type: 'button', style: ghost }, 'حالة البوت (بث وغيره)');
+    pBtn.onclick = () => {
+      if (edit.style.display === 'block') { edit.style.display = 'none'; return; }
+      const tx = E('input', { type: 'text', placeholder: 'النص' }); tx.value = pres.text; tx.oninput = () => pres.text = tx.value;
+      const ur = E('input', { type: 'text', placeholder: 'رابط تويتش أو يوتيوب (للبث فقط)' }); ur.value = pres.url; ur.oninput = () => pres.url = ur.value;
+      edit.replaceChildren(E('div', { class: 'g4' }, field('الحضور', sel([['online', 'متصل'], ['idle', 'بعيد'], ['dnd', 'مشغول'], ['invisible', 'مخفي']].map(([id, name]) => ({ id, name })), pres.status, v => pres.status = v)),
+        field('النوع', sel([['Streaming', 'بث'], ['Playing', 'يلعب'], ['Watching', 'يشاهد'], ['Listening', 'يستمع'], ['Competing', 'منافسة'], ['Custom', 'حالة مخصصة']].map(([id, name]) => ({ id, name })), pres.type, v => pres.type = v)), field('النص', tx), field('الرابط', ur)),
+        btn('تطبيق الحالة', 'save', async () => { await post('v/inst/presence', { id: b.id, ...pres }); toast('تغيّرت حالة البوت'); }));
+      edit.style.display = 'block';
+    };
+    const lBtn = E('button', { class: 'btn', type: 'button', style: ghost }, 'السجل');
+    lBtn.onclick = async () => { if (logs.style.display === 'block') { logs.style.display = 'none'; return; } const l = await post('v/inst/logs', { id: b.id }); logs.textContent = l.logs.join('\n') || 'ما فيه سجل'; logs.style.display = 'block'; };
+    const exp = b.subExpires ? `${b.subState === 'expired' ? '⛔ انتهى' : 'ينتهي'} ${new Date(b.subExpires).toLocaleDateString('ar')}` : (b.expires ? new Date(b.expires).toLocaleDateString('ar') : 'بدون انتهاء');
+    const up = b.uptime ? ` • شغّال من ${Math.floor(b.uptime / 60000)} دقيقة` : '';
+    return E('div', { class: 'card' }, E('div', { class: 'row', style: 'padding-top:0' }, E('div', {}, `${ST[b.state] || b.state} • #${b.id} ${b.name}${b.suspended ? ' • ⛔ معلّق' : ''}`, E('small', {}, `${b.user} • ${b.product} • ${exp}${up}${b.error ? ' • ' + b.error : ''}`)), E('span', { class: 'tag' }, b.dashboard ? 'عنده لوحة' : 'بدون لوحة')),
+      E('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px' }, act('▶️ تشغيل', 'start'), act('⏹️ إطفاء', 'stop'), act('🔄 إعادة', 'restart'), act(b.suspended ? '✅ فك التعليق' : '⛔ تعليق', b.suspended ? 'resume' : 'suspend'), act('⏳ +30 يوم', 'extend', { days: 30 }), pBtn, lBtn,
+        ...(b.link ? [E('button', { class: 'btn', type: 'button', style: ghost, onclick: async () => { try { await navigator.clipboard.writeText(b.link); } catch {} prompt(`رابط لوحة البوت (نسخته)\nكلمة السر: ${b.pass}`, b.link); } }, '🖥️ رابط اللوحة'), act('🔑 كلمة سر جديدة', 'resetpass')] : []), act('🗑️ حذف', 'remove', {}, true)), edit, logs);
+  };
+  // إضافة مشترك يدوي
+  const f = { productId: '', userId: '', guildId: '', token: '', days: '' };
+  const inp = (k, label, ph, type = 'text') => { const i = E('input', { type, placeholder: ph }); i.oninput = () => f[k] = i.value.trim(); return field(label, i); };
+  const add = E('div', { class: 'card' }, E('h3', { html: ic('plus') + 'إضافة مشترك يدوي' }), E('div', { class: 'hint' }, 'للعملاء اللي دفعوا برا الطلبات: اختر البوت وحط بيانات العميل وينشغّل له.'),
+    field('البوت', sel(r.products.map(p => ({ id: String(p.id), name: p.name })), f.productId, v => f.productId = v, 'اختر بوت')), E('div', { class: 'two' }, inp('userId', 'ايدي العميل', '123...'), inp('guildId', 'ايدي سيرفر العميل', '123...')),
+    E('div', { class: 'two' }, inp('token', 'توكن بوت العميل', '', 'password'), inp('days', 'المدة بالأيام (فاضي = حسب المنتج)', '', 'number')),
+    btn('إضافة وتشغيل', 'plus', async () => { if (!f.productId) throw new Error('اختر بوت'); await post('v/inst/create', f); toast('انضاف المشترك وانشغّل بوته'); load(); }));
+  body.replaceChildren(E('div', { class: 'grid', style: 'margin-bottom:16px' }, stat(r.list.length, 'كل المشتركين', 'users'), stat(r.list.filter(b => b.state === 'online').length, 'شغّالة', 'check'), stat(r.list.filter(b => b.suspended).length, 'معلّقة', 'alert'), stat(r.list.filter(b => b.dashboard).length, 'عندها لوحة', 'panel')),
+    ...(r.base ? [] : [E('div', { class: 'hint', style: 'margin-bottom:12px' }, '⚠️ حط PUBLIC_URL (رابط موقعك) في Environment عشان روابط لوحات البوتات تطلع كاملة.')]),
+    add, ...(r.list.length ? r.list.map(mk) : [E('div', { class: 'card sub' }, 'ما فيه مشتركين للحين — يظهرون هنا بعد ما العميل يدفع ويفعّل بوته')]));
+});
+
 // ───────────────────────── ربط ─────────────────────────
 const _show = show;
 window.show = function (id) { _show(id); if (loaders[id]) loaders[id]().catch(e => toast(e.message, true)); };
@@ -567,7 +627,7 @@ const prevShow = window.show;
 window.show = function (id) { prevShow(id); if ((id === 'welcome' || id === 'boost') && !designHosts[id].dataset.ok) { designHosts[id].dataset.ok = 1; designCard(id, designHosts[id]).catch(e => { designHosts[id].dataset.ok = ''; toast(e.message, true); }); } };
 
 api('auth').then(a => {
-  if (!a.protected) $('main').prepend(E('div', { class: 'warn' }, '⚠️ الداشبورد مو محمي بكلمة سر — أي أحد يعرف الرابط يتحكم بالبوت. ضيف DASH_PASSWORD في Environment على Render.'));
+  if (!a.protected) $('main').prepend(E('div', { class: 'warn' }, '⚠️ الداشبورد مب محمي بكلمة سر — أي أحد يعرف الرابط يتحكم بالبوت. ضيف DASH_PASSWORD في Environment على Render.'));
   else $('aside').append(E('a', { href: '/logout', style: 'margin-top:auto;padding:10px 14px;color:var(--mu);font-size:13px' }, 'تسجيل الخروج'));
 }).catch(() => {});
 const h0 = location.hash.slice(1); if (h0 && (loaders[h0] || h0 === 'welcome' || h0 === 'feedback' || h0 === 'boost')) window.show(h0);

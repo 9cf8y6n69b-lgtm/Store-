@@ -1,11 +1,11 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة بوتك</title>
 <style>
-:root{--bg:#0f0d1a;--card:#1a1730;--bd:#2c2850;--fg:#eceaff;--mut:#9a96c0;--pri:#9b6bff;--ok:#06d6a0;--bad:#ef476f}
+:root{--bg:#1f1a16;--card:#2d261f;--bd:#463c32;--fg:#f3ebe0;--mut:#a8998a;--pri:#d9c3a0;--ok:#06d6a0;--bad:#ef476f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,Tahoma,sans-serif;padding:16px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:0 auto 14px;max-width:760px}
-input,select,textarea{width:100%;background:#120f24;color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:9px;font:inherit}
-label{display:block;margin:10px 0 4px;color:var(--mut);font-size:13px}.btn{background:#2a2552;color:var(--fg);border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block}
-.pri{background:var(--pri)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.mut{color:var(--mut);font-size:13px}pre{background:#0a0816;padding:10px;border-radius:8px;max-height:240px;overflow:auto;direction:ltr;text-align:left;font-size:12px}
+input,select,textarea{width:100%;background:#231d18;color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:9px;font:inherit}
+label{display:block;margin:10px 0 4px;color:var(--mut);font-size:13px}.btn{background:#3a3128;color:var(--fg);border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block}
+.pri{background:var(--pri)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.mut{color:var(--mut);font-size:13px}pre{background:#161210;padding:10px;border-radius:8px;max-height:240px;overflow:auto;direction:ltr;text-align:left;font-size:12px}
 h3,h4{margin:6px 0}
 </style></head><body>
 <div id="login" class="card" style="max-width:360px;margin-top:15vh"><h3>🔐 لوحة تحكم بوتك</h3><label>رقم البوت</label><input id="id" type="number"><label>المفتاح</label><input id="key" type="password" onkeydown="if(event.key=='Enter')login()"><br><br><button class="btn pri" onclick="login()">دخول</button> <span id="err" class="mut"></span></div>
@@ -35,4 +35,4 @@ async function act(a){const r=await api('/'+a,'POST');if(!r.ok)alert('❌ '+r.er
 async function logs(){const l=await api('/logs');$('#lg').innerHTML='<pre>'+esc(l.join('\n')||'لا يوجد')+'</pre>'}
 load();
 </script></body></html>
-<!-- تم صنع البوت بمتجر نوفا ستور • يوزر الاونر: .5yb. -->
+<!-- تم صنع البوت بمتجر نورف ستور • يوزر الاونر: .5yb. -->
