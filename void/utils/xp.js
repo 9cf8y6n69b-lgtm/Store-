@@ -70,7 +70,7 @@ const fmtMin = sec => { const m = Math.floor((sec || 0) / 60); return m >= 60 ? 
 let _bg;
 async function loadBg() {
     if (_bg !== undefined) return _bg;
-    for (const f of ["nova_bg.png", "rank_bg.jpg"]) {
+    for (const f of ["norv_bg.png", "rank_bg.jpg"]) {
         try { _bg = await CV.loadImage(path.join(__dirname, "..", "..", "assets", f)); return _bg; } catch {}
     }
     return (_bg = null);
@@ -79,26 +79,26 @@ function rr(x, X, Y, W, H, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W
 // خلفية الكرت: صورة NOVA البنفسجية + إضاءة خفيفة + إطار متدرج
 async function drawBg(x, W, H) {
     x.save(); rr(x, 0, 0, W, H, 28); x.clip();
-    x.fillStyle = "#120b20"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#2b231e"; x.fillRect(0, 0, W, H);
     const bg = await loadBg();
     if (bg) { const k = Math.max(W / bg.width, H / bg.height), w = bg.width * k, h = bg.height * k; x.drawImage(bg, (W - w) / 2, (H - h) / 2, w, h); }
-    let g = x.createRadialGradient(W * 0.9, 0, 10, W * 0.9, 0, W * 0.7); g.addColorStop(0, "rgba(160,100,255,0.30)"); g.addColorStop(1, "rgba(160,100,255,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    g = x.createRadialGradient(0, H, 10, 0, H, W * 0.5); g.addColorStop(0, "rgba(255,140,214,0.14)"); g.addColorStop(1, "rgba(255,140,214,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    let g = x.createRadialGradient(W * 0.9, 0, 10, W * 0.9, 0, W * 0.7); g.addColorStop(0, "rgba(217,195,160,0.30)"); g.addColorStop(1, "rgba(217,195,160,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    g = x.createRadialGradient(0, H, 10, 0, H, W * 0.5); g.addColorStop(0, "rgba(168,144,115,0.14)"); g.addColorStop(1, "rgba(168,144,115,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.restore();
-    const bd = x.createLinearGradient(0, 0, W, 0); bd.addColorStop(0, "#9b6bff"); bd.addColorStop(1, "#ff8fd8");
+    const bd = x.createLinearGradient(0, 0, W, 0); bd.addColorStop(0, "#d9c3a0"); bd.addColorStop(1, "#a89073");
     rr(x, 5, 5, W - 10, H - 10, 24); x.lineWidth = 3; x.strokeStyle = bd; x.stroke();
 }
 function tag(x, W, y) {
     x.save(); x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillStyle = "rgba(255,255,255,0.9)"; x.font = FONT("700", 16);
-    if ("letterSpacing" in x) x.letterSpacing = "8px"; x.fillText("NOVA STORE", W / 2, y); if ("letterSpacing" in x) x.letterSpacing = "0px"; x.restore();
+    if ("letterSpacing" in x) x.letterSpacing = "8px"; x.fillText("NORV STORE", W / 2, y); if ("letterSpacing" in x) x.letterSpacing = "0px"; x.restore();
 }
 async function drawAvatar(x, member, cx, cy, r) {
     const av = await CV.loadImage(member.displayAvatarURL({ extension: "png", size: 256 })).catch(() => null);
-    x.save(); x.shadowColor = "rgba(176,132,255,0.8)"; x.shadowBlur = 26; x.beginPath(); x.arc(cx, cy, r + 5, 0, Math.PI * 2); x.fillStyle = "#b084ff"; x.fill(); x.restore();
+    x.save(); x.shadowColor = "rgba(217,195,160,0.8)"; x.shadowBlur = 26; x.beginPath(); x.arc(cx, cy, r + 5, 0, Math.PI * 2); x.fillStyle = "#d9c3a0"; x.fill(); x.restore();
     x.save(); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.clip();
-    if (av) x.drawImage(av, cx - r, cy - r, r * 2, r * 2); else { x.fillStyle = "#2a1d4a"; x.fillRect(cx - r, cy - r, r * 2, r * 2); }
+    if (av) x.drawImage(av, cx - r, cy - r, r * 2, r * 2); else { x.fillStyle = "#3b312a"; x.fillRect(cx - r, cy - r, r * 2, r * 2); }
     x.restore();
-    x.lineWidth = 3; x.strokeStyle = "#ff8fd8"; x.beginPath(); x.arc(cx, cy, r + 11, 0, Math.PI * 2); x.stroke();
+    x.lineWidth = 3; x.strokeStyle = "#a89073"; x.beginPath(); x.arc(cx, cy, r + 11, 0, Math.PI * 2); x.stroke();
 }
 function fit(x, text, font, maxW) { let t = String(text); x.font = font; while (t.length > 1 && x.measureText(t).width > maxW) t = t.slice(0, -1); return t === String(text) ? t : t + "…"; }
 
@@ -107,8 +107,8 @@ async function renderRankCard(member, u, pos) {
     if (!CV) throw new Error("canvas غير متوفر");
     const W = 1000, H = 330, c = CV.createCanvas(W, H), x = c.getContext("2d");
     await drawBg(x, W, H);
-    rr(x, 18, 18, W - 36, H - 36, 22); x.fillStyle = "rgba(10,5,24,0.42)"; x.fill();
-    x.lineWidth = 2; x.strokeStyle = "rgba(176,132,255,0.35)"; x.stroke();
+    rr(x, 18, 18, W - 36, H - 36, 22); x.fillStyle = "rgba(20,15,12,0.42)"; x.fill();
+    x.lineWidth = 2; x.strokeStyle = "rgba(217,195,160,0.35)"; x.stroke();
     tag(x, W, 44);
 
     await drawAvatar(x, member, 135, 175, 80);
@@ -118,15 +118,15 @@ async function renderRankCard(member, u, pos) {
     x.font = nameFont; x.fillText(fit(x, member.displayName, nameFont, 430), 250, 100);
 
     x.textAlign = "right";
-    x.font = FONT("700", 22); x.fillStyle = "#c4a8ff"; x.fillText("TOP", 955, 78);
+    x.font = FONT("700", 22); x.fillStyle = "#cdb593"; x.fillText("TOP", 955, 78);
     x.font = FONT("700", 58); x.fillStyle = "#ffffff"; x.fillText("#" + pos.rank, 955, 128);
-    x.textAlign = "left"; x.font = FONT("700", 24); x.fillStyle = "#ff9ee0";
+    x.textAlign = "left"; x.font = FONT("700", 24); x.fillStyle = "#cdb593";
     x.fillText(`LEVEL ${u.level}`, 250, 136);
 
     const box = (X, label, big, small) => {
-        rr(x, X, 154, 330, 66, 16); x.fillStyle = "rgba(155,107,255,0.16)"; x.fill();
-        x.lineWidth = 1.5; x.strokeStyle = "rgba(176,132,255,0.5)"; x.stroke();
-        x.textAlign = "right"; x.fillStyle = "#cdb8ff"; x.font = FONT("700", 22); x.fillText(label, X + 314, 182);
+        rr(x, X, 154, 330, 66, 16); x.fillStyle = "rgba(217,195,160,0.16)"; x.fill();
+        x.lineWidth = 1.5; x.strokeStyle = "rgba(217,195,160,0.5)"; x.stroke();
+        x.textAlign = "right"; x.fillStyle = "#d6c3a5"; x.font = FONT("700", 22); x.fillText(label, X + 314, 182);
         x.textAlign = "left"; x.fillStyle = "#fff"; x.font = FONT("700", 30); x.fillText(big, X + 18, 193);
         x.fillStyle = "rgba(205,184,255,0.75)"; x.font = FONT("700", 18); x.fillText(small, X + 18, 213);
     };
@@ -135,13 +135,13 @@ async function renderRankCard(member, u, pos) {
 
     const BX = 250, BY = 258, BW = 705, BH = 34, pct = Math.max(0, Math.min(1, u.next ? u.into / u.next : 0));
     x.textAlign = "right"; x.fillStyle = "#fff"; x.font = FONT("700", 20); x.fillText(`${nf(u.into)} / ${nf(u.next)} XP`, BX + BW, BY - 10);
-    x.textAlign = "left"; x.fillStyle = "#cdb8ff"; x.fillText(`${Math.round(pct * 100)}%`, BX, BY - 10);
-    rr(x, BX, BY, BW, BH, BH / 2); x.fillStyle = "rgba(155,107,255,0.18)"; x.fill();
-    x.lineWidth = 2; x.strokeStyle = "rgba(176,132,255,0.55)"; x.stroke();
+    x.textAlign = "left"; x.fillStyle = "#d6c3a5"; x.fillText(`${Math.round(pct * 100)}%`, BX, BY - 10);
+    rr(x, BX, BY, BW, BH, BH / 2); x.fillStyle = "rgba(217,195,160,0.18)"; x.fill();
+    x.lineWidth = 2; x.strokeStyle = "rgba(217,195,160,0.55)"; x.stroke();
     const fw = Math.max(BH, BW * pct);
     if (pct > 0) {
         x.save(); rr(x, BX, BY, BW, BH, BH / 2); x.clip();
-        const g = x.createLinearGradient(BX, 0, BX + fw, 0); g.addColorStop(0, "#9b6bff"); g.addColorStop(1, "#ff8fd8");
+        const g = x.createLinearGradient(BX, 0, BX + fw, 0); g.addColorStop(0, "#d9c3a0"); g.addColorStop(1, "#a89073");
         rr(x, BX, BY, fw, BH, BH / 2); x.fillStyle = g; x.fill(); x.restore();
     }
     return c.toBuffer("image/png");
@@ -151,12 +151,12 @@ async function renderLevelUpCard(member, level, role) {
     if (!CV) throw new Error("canvas غير متوفر");
     const W = 900, H = 280, c = CV.createCanvas(W, H), x = c.getContext("2d");
     await drawBg(x, W, H);
-    rr(x, 16, 16, W - 32, H - 32, 20); x.fillStyle = "rgba(10,5,24,0.38)"; x.fill();
+    rr(x, 16, 16, W - 32, H - 32, 20); x.fillStyle = "rgba(20,15,12,0.38)"; x.fill();
     tag(x, W, 42);
     await drawAvatar(x, member, 140, 150, 82);
-    x.fillStyle = "#c4a8ff"; x.textAlign = "left"; x.textBaseline = "alphabetic";
+    x.fillStyle = "#cdb593"; x.textAlign = "left"; x.textBaseline = "alphabetic";
     x.font = FONT("700", 30); if ("letterSpacing" in x) x.letterSpacing = "6px"; x.fillText("LEVEL UP", 270, 98); if ("letterSpacing" in x) x.letterSpacing = "0px";
-    const g = x.createLinearGradient(270, 0, 470, 0); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#ff9ee0");
+    const g = x.createLinearGradient(270, 0, 470, 0); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#cdb593");
     x.fillStyle = g; x.font = FONT("700", 96); x.fillText(String(level), 270, 188);
     x.fillStyle = "#ffffff"; const nf2 = FONT("700", 28); x.font = nf2; x.fillText(fit(x, member.displayName, nf2, 560), 270, 232);
     if (role) { x.fillStyle = "rgba(205,184,255,0.85)"; x.font = FONT("700", 22); x.fillText(String(role.name).slice(0, 40), 270, 262); }

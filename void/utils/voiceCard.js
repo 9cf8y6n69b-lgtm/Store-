@@ -52,7 +52,7 @@ function circle(ctx, img, cx, cy, r, ring) {
 
 /**
  * @param {object} o { type: join|leave|move|pull, channel, actor (GuildMember), fromChannel? }
- * الأعضاء المعروضين = الموجودين حالياً بالروم (بعد الدخول أو بعد الخروج)
+ * الأعضاء المعروضين = الموجودين الحين بالروم (بعد الدخول أو بعد الخروج)
  */
 async function renderVoiceCard({ type, channel, actor, fromChannel, note }) {
     const style = STYLES[type] || STYLES.join;

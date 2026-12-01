@@ -1,4 +1,4 @@
-// NOVA STORE • بيانات المجتمع: قرعات، ردود تلقائية، رتب أزرار، قائمة سوداء (مدمجة من مشروع Store، تخزين prodb)
+// Norv Store • بيانات المجتمع: قرعات، ردود تلقائية، رتب أزرار، قائمة سوداء (مدمجة من مشروع Store، تخزين prodb)
 const Pro = require("../prodb");
 const K = { cfg: "cm_cfg", gw: "cm_giveaways", gwSeq: "cm_gw_seq", ar: "cm_autoreplies", arSeq: "cm_ar_seq", rp: "cm_rolepanels", rpSeq: "cm_rp_seq", bl: "cm_blacklist" };
 const DEF = { gwChannel: "", gwPing: "", autoreply: true, announceChannel: "", announcePing: "" };

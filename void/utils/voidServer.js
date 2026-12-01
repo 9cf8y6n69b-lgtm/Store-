@@ -10,7 +10,7 @@ const STICKER_DIR = path.join(__dirname, "..", "stickers");
 
 // ───────────── الرتب ─────────────
 const ROLES = [
-    { key: "owner", name: "✦ Nova Owner", color: "#ffffff", hoist: true, perms: ["ADMINISTRATOR"] },
+    { key: "owner", name: "✦ Norv Owner", color: "#ffffff", hoist: true, perms: ["ADMINISTRATOR"] },
     { key: "admin", name: "✦ Administrator", color: "#d9dde3", hoist: true, perms: ["MANAGE_GUILD", "MANAGE_CHANNELS", "MANAGE_ROLES", "KICK_MEMBERS", "BAN_MEMBERS", "MODERATE_MEMBERS", "MANAGE_MESSAGES", "VIEW_AUDIT_LOG"] },
     { key: "mod", name: "✦ Moderator", color: "#aeb4bd", hoist: true, perms: ["KICK_MEMBERS", "MODERATE_MEMBERS", "MANAGE_MESSAGES", "MUTE_MEMBERS", "MOVE_MEMBERS"] },
     { key: "support", name: "✦ Support", color: "#8d949e", hoist: true, perms: ["MANAGE_MESSAGES"] },
@@ -136,7 +136,7 @@ async function buildRoles(guild, report) {
 
         if (!role) {
             role = await guild.roles.create({
-                name: def.name, color: def.color, hoist: def.hoist, permissions: def.perms, mentionable: false, reason: "NOVA STORE setup"
+                name: def.name, color: def.color, hoist: def.hoist, permissions: def.perms, mentionable: false, reason: "Norv Store setup"
             }).catch(error => { report.failed.push(`رتبة ${def.name}: ${error.message}`); return null; });
 
             if (role) report.rolesCreated++;
@@ -168,7 +168,7 @@ async function buildChannels(guild, roles, report) {
             category = await guild.channels.create(group.name, {
                 type: 4,
                 permissionOverwrites: group.staff ? staffOverwrites() : [],
-                reason: "NOVA STORE setup"
+                reason: "Norv Store setup"
             }).catch(error => { report.failed.push(`كاتيغوري ${group.name}: ${error.message}`); return null; });
 
             if (category) report.channelsCreated++;
@@ -183,7 +183,7 @@ async function buildChannels(guild, roles, report) {
                 const options = {
                     type: def.type === "voice" ? 2 : 0,
                     parent: category.id,
-                    reason: "NOVA STORE setup"
+                    reason: "Norv Store setup"
                 };
 
                 if (def.topic) options.topic = def.topic;
@@ -261,7 +261,7 @@ async function uploadStickers(guild) {
         if (free <= 0) { report.skipped.push(name); continue; }
 
         try {
-            await guild.stickers.create(file, name, tag, { description: "Void", reason: "NOVA STORE setup" });
+            await guild.stickers.create(file, name, tag, { description: "Void", reason: "Norv Store setup" });
             report.created.push(name);
             free--;
         } catch (error) {

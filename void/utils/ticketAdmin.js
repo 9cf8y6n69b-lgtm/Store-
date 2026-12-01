@@ -98,7 +98,7 @@ function makePanelRows(guild, categories) {
 }
 
 function buildPanel(guild, config) {
-    const image = V.pickImage(config.panelImagePath);
+    const image = V.pickImage(config.panelImagePath, "ticket_panel.png");
 
     const embed = new MessageEmbed()
         .setColor(V.COLOR)

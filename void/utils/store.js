@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════
-//  NOVA STORE • بيانات المتجر (منتجات، أسعار، كوبونات، طلبات، نقاط الستاف)
+//  Norv Store • بيانات المتجر (منتجات، أسعار، كوبونات، طلبات، نقاط الستاف)
 //  مدمج من مشروع Store ومحوّل لتخزين prodb (JSON) بدل sqlite
 // ═══════════════════════════════════════════════
 const { EmbedBuilder } = require("discord.js");
@@ -13,14 +13,14 @@ const PAY = {
 };
 const CAT = { basic: "🟢 بوتات بسيطة", standard: "🔵 بوتات متوسطة", premium: "🟣 بوتات متقدمة", package: "📦 الباقات" };
 const STATUS = { pending: "⏳ بانتظار الدفع", paid: "💳 تم الدفع", delivered: "✅ تم التسليم", cancelled: "❌ ملغي" };
-const COLOR = 0x9b6bff;
+const COLOR = 0xc9ad88;
 
 const K = { cfg: "store_cfg", prods: "store_products", orders: "store_orders", seq: "store_seq", coupons: "store_coupons", staff: "store_staff" };
 
 const DEFAULT_CFG = {
-    open: true, bundleMin: 3, bundleDiscount: 10, allBotsMonths: 12, customMin: 6, maxOpen: 2,
+    open: true, bundleMin: 3, bundleDiscount: 0, allBotsMonths: 0, customMin: 0, maxOpen: 2,
     pointsPaid: 1, pointsDeliver: 2, customerRole: "", logChannel: "",
-    storeName: "NOVA STORE", invoiceEnabled: true, invoiceDm: false, warrantyEnabled: true, warrantyDays: 7, warrantyRemindHours: 24,
+    storeName: "Norv Store", invoiceEnabled: true, invoiceDm: false, warrantyEnabled: true, warrantyDays: 7, warrantyRemindHours: 24,
     reportChannel: "", reportIntervalDays: 0, saleValue: 0, costValue: 0, currency: "",
     autoDeliverFiles: true, botFileMsg: "📦 هذا ملف بوتك. فك الضغط وشغّله حسب التعليمات، ولو احتجت مساعدة اكتب هنا في التكت.",
     rates: DEF.rates, payInfo: DEF.payInfo
@@ -37,9 +37,16 @@ function cfg() {
 }
 const setCfg = patch => { const c = { ...cfg(), ...patch }; Pro.set(K.cfg, c); return c; };
 
+// تفريغ مرة وحدة: المنتجات والأسعار القديمة (اللي كانت جاهزة) تنحذف، وتحط منتجاتك وأسعارك بنفسك من الداشبورد
+if (Pro.get("store_seed_v") !== 4) {
+    Pro.set(K.prods, []);
+    const c = Pro.get(K.cfg) || {};
+    c.rates = Object.fromEntries(Object.keys(PAY).map(k => [k, 0])); c.bundleDiscount = 0; c.allBotsMonths = 0; c.customMin = 0;
+    Pro.set(K.cfg, c); Pro.set("store_seed_v", 4);
+}
 function products() {
     let p = Pro.get(K.prods);
-    if (!Array.isArray(p)) { p = DEF.products; Pro.set(K.prods, p); }
+    if (!Array.isArray(p)) { p = []; Pro.set(K.prods, p); }
     return p;
 }
 const activeProducts = () => products().filter(p => p.active !== false);
@@ -52,6 +59,7 @@ function saveProducts(list) {
         months: Math.max(0, Math.min(1000, Number(p.months) || 0)),
         emoji: String(p.emoji || "🤖").slice(0, 60),
         active: p.active !== false,
+        mode: p.mode === "send" ? "send" : "run",
         botName: String(p.botName || "").trim().slice(0, 60),
         file: p.file && /^[\w.\-]{1,120}$/.test(p.file.stored || "") ? { name: String(p.file.name || p.file.stored).slice(0, 100), stored: p.file.stored, size: Number(p.file.size) || 0 } : null
     }));
@@ -63,8 +71,8 @@ function price(prods, couponPct = 0) {
     const c = cfg(), realAll = activeProducts().filter(p => p.category !== "package").length;
     const bots = prods.filter(p => p.category !== "package");
     let base = prods.reduce((s, p) => s + Number(p.months || 0), 0);
-    if (realAll && prods.filter(p => p.id !== "custom" && p.category !== "package").length >= realAll) base = Math.min(base, Number(c.allBotsMonths));
-    const bundle = bots.length >= Number(c.bundleMin) ? Number(c.bundleDiscount) : 0;
+    if (Number(c.allBotsMonths) > 0 && realAll && prods.filter(p => p.id !== "custom" && p.category !== "package").length >= realAll) base = Math.min(base, Number(c.allBotsMonths));
+    const bundle = Number(c.bundleDiscount) > 0 && bots.length >= Number(c.bundleMin) ? Number(c.bundleDiscount) : 0;
     return { base, bundle, couponPct };
 }
 const totalMonths = o => o.base * (1 - (Number(o.bundle) + Number(o.couponPct || 0)) / 100);
@@ -72,13 +80,15 @@ const amountFor = (months, pay) => `${fmt(months * (cfg().rates[pay] || 0))} ${P
 const payInfo = k => cfg().payInfo[k] || "";
 
 function pricesEmbed() {
-    const c = cfg(), e = new EmbedBuilder().setColor(COLOR).setTitle("💰 قائمة الأسعار — NOVA STORE");
+    const c = cfg(), e = new EmbedBuilder().setColor(COLOR).setTitle("💰 قائمة الأسعار — Norv Store");
     for (const [cat, name] of Object.entries(CAT)) {
         const rows = activeProducts().filter(p => p.category === cat);
         if (rows.length) e.addFields({ name, value: rows.map(r => `${r.emoji} ${r.name} — **${fmt(r.months)} شهر**`).join("\n").slice(0, 1024), inline: true });
     }
-    e.addFields({ name: "🎁 العروض", value: `• باقة ${c.bundleMin} بوتات = خصم ${c.bundleDiscount}%\n• كل البوتات = نيترو ${c.allBotsMonths} شهر\n• بوت مخصص بالكامل من ${c.customMin} أشهر` });
-    return e.setFooter({ text: "NOVA STORE • الأسعار تقديرية وتُأكَّد من الإدارة" });
+    if (!e.data?.fields?.length && !(e.d && e.d.fields && e.d.fields.length)) e.setDescription("للحين ما فيه منتجات، تابع الإدارة.");
+    const offers = [c.bundleDiscount > 0 ? `• باقة ${c.bundleMin} بوتات = خصم ${c.bundleDiscount}%` : "", c.allBotsMonths > 0 ? `• كل البوتات = نيترو ${c.allBotsMonths} شهر` : "", c.customMin > 0 ? `• بوت مخصص بالكامل من ${c.customMin} أشهر` : ""].filter(Boolean);
+    if (offers.length) e.addFields({ name: "🎁 العروض", value: offers.join("\n") });
+    return e.setFooter({ text: "Norv Store • الأسعار تقديرية وتُأكَّد من الإدارة" });
 }
 
 // ───────────── الطلبات ─────────────

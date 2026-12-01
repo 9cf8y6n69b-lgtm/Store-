@@ -8,7 +8,7 @@ const Discord = require("../compat");
 const Pro = require("../prodb");
 
 const ROOT = path.join(__dirname, "..");
-const BRAND = "NOVA STORE";
+const BRAND = "Norv Store";
 const COLOR = "#2b2d31";
 
 const BANNER_NAME = "brand-banner.jpg";
@@ -25,16 +25,11 @@ const EMOJI_ITEMS = (() => {
     } catch { return []; }
 })();
 const EMOJI_KEYS = EMOJI_ITEMS.map(x => x.key);
-const EMOJI_DESIGN = "nova-store-2"; // غيّرها لو غيّرت تصميم الإيموجيات ليتم استبدالها تلقائياً  // حد ديسكورد 50 إيموجي للسيرفر بدون بوست
+const EMOJI_DESIGN = "norv-store-1"; // غيّرها لو غيّرت تصميم الإيموجيات ليتم استبدالها تلقائياً  // حد ديسكورد 50 إيموجي للسيرفر بدون بوست
 
 
-// رموز زخرفية (مو إيموجي) تظهر في النص لو الإيموجيات المخصصة ما انرفعت
-const FALLBACK = {
-    tkgold: "❖", tkcrown: "♛", lock: "⌂", adduser: "＋", rmuser: "－", rename: "✎", note: "▤", transcript: "▼", priority: "△", support: "◈", verified: "✔", panel: "▦", sparkle: "✦", save: "▣", void: "◉", claim: "❖", transfer: "⇄", call: "◈", close: "✕",
-    accept: "✔", reject: "✖", ticket: "❖", user: "◈", type: "❖",
-    clock: "◷", star: "✦", history: "❏",
-    crown: "♛", heart: "♥", shield: "⛨", unlock: "◌", ban: "⦸", kick: "⇥", mic: "◖", micoff: "◗", speaker: "◁", chat: "▤", gear: "✲", link: "∞", warning: "△", info: "ⓘ", bolt: "ϟ", fire: "✺", gem: "◆", trophy: "♔", gift: "❀", flag: "⚑", pin: "⌖", search: "⌕", trash: "⌫", edit: "✎", image: "▣", folder: "▭", globe: "◍", calendar: "▦", eye: "◉", eyeoff: "◎", levelup: "⇧", plus: "＋", minus: "－", bot: "▣", medal: "✪"
-};
+// رموز زخرفية (مب إيموجي) تظهر في النص لو الإيموجيات المخصصة ما انرفعت
+const FALLBACK = {}; // بدون إيموجيات افتراضية: إذا ما انرفع الإيموجي المصمم ما نعرض شي
 
 // ───────────── الإيموجيات المخصصة ─────────────
 const emojiKey = guildId => `void_emojis_${guildId}`;
@@ -97,10 +92,15 @@ function bannerFile() {
 }
 
 // يجهز صورة (مسار مخصص أو البانر الافتراضي) → { file, url }
-function pickImage(customPath) {
+function pickImage(customPath, defaultFile) {
     if (customPath && fs.existsSync(customPath)) {
         const name = path.basename(customPath);
         return { file: { attachment: customPath, name }, url: `attachment://${name}` };
+    }
+    // صورة افتراضية خاصة (مثل «Open Ticket» للوحة التكت) قبل البانر العام
+    if (defaultFile) {
+        const p = path.join(ROOT, "..", "assets", defaultFile);
+        if (fs.existsSync(p)) return { file: { attachment: p, name: defaultFile }, url: `attachment://${defaultFile}` };
     }
 
     const file = bannerFile();

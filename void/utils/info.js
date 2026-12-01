@@ -1,4 +1,4 @@
-// NOVA STORE • القوانين والسياسات: محتوى قابل للتعديل من الداشبورد، وتتولد منه صور بتصميم NOVA STORE
+// Norv Store • القوانين والسياسات: محتوى قابل للتعديل من الداشبورد، وتتولد منه صور بتصميم Norv Store
 const Pro = require("../prodb");
 const DEF = require("./info_defaults.json");
 const KEY = "info_content", LABEL = { rules: "القوانين", store: "سياسة المتجر", trade: "سياسة البيع والشراء", refund: "الضمان والاسترجاع", howto: "طريقة الطلب", faq: "الأسئلة الشائعة", payment: "طرق الدفع" };

@@ -1,4 +1,4 @@
-// NOVA STORE • الاشتراكات: كل منتج مسلَّم = اشتراك له تاريخ انتهاء، وتقدر تضيف اشتراكات يدوي من الداشبورد
+// Norv Store • الاشتراكات: كل منتج مسلَّم = اشتراك له تاريخ انتهاء، وتقدر تضيف اشتراكات يدوي من الداشبورد
 const Pro = require("../prodb");
 const DAY = 864e5;
 const K = { list: "subs_list", seq: "subs_seq", cfg: "subs_cfg" };
@@ -13,10 +13,10 @@ const setCfg = p => { const c = { ...cfg() }; for (const [k, v] of Object.entrie
 const all = () => Pro.get(K.list) || [];
 const save = l => Pro.set(K.list, l);
 const get = id => all().find(s => s.id === Number(id)) || null;
-function add({ userId, name, emoji, days, orderId, note }) {
+function add({ userId, name, emoji, days, orderId, note, instanceId }) {
     const id = Pro.add(K.seq, 1), now = Date.now();
     const s = { id, userId: String(userId), name: String(name || "اشتراك").slice(0, 60), emoji: String(emoji || "🤖").slice(0, 60), orderId: orderId || 0, note: String(note || "").slice(0, 200),
-        start: now, expires: now + Math.max(0, Number(days) || 0) * DAY, reminders: true, status: "active", stage: 0, renewReq: 0 };
+        start: now, expires: now + Math.max(0, Number(days) || 0) * DAY, reminders: true, status: "active", stage: 0, renewReq: 0, instanceId: instanceId || 0 };
     save([...all(), s]); return s;
 }
 function update(id, fn) { const l = all(), s = l.find(x => x.id === Number(id)); if (!s) return null; fn(s); save(l); return s; }
@@ -26,7 +26,7 @@ function extend(id, days) { return update(id, s => { s.expires = Math.max(Date.n
 // ينشئ اشتراكات من طلب مسلَّم: منتج = اشتراك، ومدته = أشهر المنتج
 function fromOrder(o) {
     if (all().some(s => s.orderId === o.id)) return [];
-    return o.items.map(i => add({ userId: o.userId, name: i.name, emoji: i.emoji, days: Math.max(1, Math.round(Number(i.months || 1) * 30)), orderId: o.id }));
+    return o.items.filter((_, n) => !(o.instances && o.instances[n])).map(i => add({ userId: o.userId, name: i.name, emoji: i.emoji, days: Math.max(1, Math.round(Number(i.months || 1) * 30)), orderId: o.id }));
 }
 const left = s => s.expires - Date.now();
 const state = s => s.status === "cancelled" ? "cancelled" : left(s) <= 0 ? "expired" : left(s) <= 3 * DAY ? "soon" : "active";
