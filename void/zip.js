@@ -43,10 +43,10 @@ function write(entries) {
 
 // يرجع [{ name, data }] — يرفض الأسماء الخطرة (.. أو مسار مطلق) وملفات zip64 والحجم الكبير
 function read(buf, { maxEntries = 5000, maxTotal = 200 * 1024 * 1024 } = {}) {
-    if (!Buffer.isBuffer(buf) || buf.length < 22) throw new Error("الملف مو zip صحيح");
+    if (!Buffer.isBuffer(buf) || buf.length < 22) throw new Error("الملف مب zip صحيح");
     let eocd = -1;
     for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
-    if (eocd < 0) throw new Error("الملف مو zip صحيح");
+    if (eocd < 0) throw new Error("الملف مب zip صحيح");
     const count = buf.readUInt16LE(eocd + 10), cdOff = buf.readUInt32LE(eocd + 16);
     if (count === 0xFFFF || cdOff === 0xFFFFFFFF) throw new Error("zip64 غير مدعوم");
     if (count > maxEntries) throw new Error("عدد الملفات كبير");

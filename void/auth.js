@@ -43,7 +43,7 @@ function mount(app) {
     });
     app.get("/logout", (q, r) => { r.setHeader("Set-Cookie", "nova_sess=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"); r.redirect("/"); });
     app.use((q, r, next) => {
-        if (valid(q.headers.cookie) || q.path === "/portal" || q.path === "/portal.html" || q.path.startsWith("/portal/")) return next();
+        if (valid(q.headers.cookie) || q.path === "/portal" || q.path === "/portal.html" || q.path.startsWith("/portal/") || q.path.startsWith("/b/")) return next();
         if (q.path.startsWith("/api/")) return r.status(401).json({ error: "سجّل الدخول أول" });
         r.status(200).type("html").send(page(q.query.e));
     });

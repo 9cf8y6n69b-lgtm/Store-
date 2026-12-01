@@ -4,7 +4,7 @@ const Pro = require("./prodb");
 const idOk = v => /^\d{15,25}$/.test(String(v || ""));
 
 function mount(app, { client, gld, h }) {
-    const need = () => { const g = gld(); if (!g) throw new Error("البوت مش موجود في السيرفر — اتأكد من GUILD_ID"); return g; };
+    const need = () => { const g = gld(); if (!g) throw new Error("البوت مب موجود في السيرفر — تأكد من GUILD_ID"); return g; };
     const ev = () => require("./events/community");
     const nm = (g, id) => g.members.cache.get(id)?.displayName || id;
     app.get("/api/v/community", h(async () => {
@@ -50,7 +50,7 @@ function mountInfo(app, { gld, h }) {
     app.post("/api/v/info/reset", h(async b => { Info.reset(b.key); }));
     app.get("/api/v/info/preview", async (q, r) => { try { const c = Info.get(String(q.query.key)); const buf = c && await require("../banner").infoCard(c); buf ? r.type("png").send(buf) : r.status(404).end(); } catch { r.status(500).end(); } });
     app.post("/api/v/info/send", h(async b => {
-        const g = gld(); if (!g) throw new Error("البوت مش موجود في السيرفر");
+        const g = gld(); if (!g) throw new Error("البوت مب موجود في السيرفر");
         const ch = g.channels.cache.get(b.channel); if (!ch || !ch.isTextBased()) throw new Error("اختار روم نصي");
         const cmds = require("./Commands/Store/info.js"); await cmds[0].sendInfo(ch, b.key);
     }));

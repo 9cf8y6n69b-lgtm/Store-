@@ -13,11 +13,11 @@ const fixOpt = o => {
 };
 
 // أوامر تنسجل كسلاش (الباقي يشتغل بالاسم بدون بادئة أو بـ ! )
-const SLASH = { ticket: true, filters: true, log: true, backup: true, restore: true, help: false, prices: false, myorders: false, mysubs: false, subspanel: true, giveaway: true, blacklist: true, warranty: false, invoice: false, report: true, "send-info": true, "bots-panel": true, "bot-plan": true, "my-bots": false, renew: false, packages: false };
+const SLASH = { ticket: true, filters: true, log: true, backup: true, restore: true, help: false, prices: false, myorders: false, mysubs: false, subspanel: true, giveaway: true, blacklist: true, warranty: false, invoice: false, report: true, "send-info": true, bots: true, "bots-panel": true, "bot-plan": true, "my-bots": false, renew: false, packages: false };
 const ADMIN_ONLY = "8"; // Administrator
 
-const EVENTS = ["logSystem", "logPanel", "ticketInteractions", "ticketAdmin", "helpInteractions", "filters", "xp", "features", "protection", "messageCreate", "store", "subs", "community", "storeExtras", "hosted"];
-const OWN_ID = /^(help$|tk[:_]|tkc[:_]|lg_|lgp:|hp_|pr_|flt:|st:|sb:|gw_join:|br:|hbs_|hbr:)/;
+const EVENTS = ["logSystem", "logPanel", "ticketInteractions", "ticketAdmin", "helpInteractions", "filters", "xp", "features", "protection", "messageCreate", "store", "subs", "community", "storeExtras", "hosted", "instances"];
+const OWN_ID = /^(help$|tk[:_]|tkc[:_]|lg_|lgp:|hp_|pr_|flt:|st:|sb:|gw_join:|br:|hbs_|hbr:|bi:)/;
 
 function loadCommands(client) {
     const root = path.join(__dirname, "Commands");
@@ -51,6 +51,7 @@ function slashJSON(client) {
 
 function init(client) {
     require("../shared").client = client;
+    try { require("./emojify").install(client); } catch (e) { console.error("[void] emojify:", e.message); } // إيموجيات Norv Store بدل الافتراضية
     client.commands = new Collection();
     client.slashCommands = new Collection();
     loadCommands(client);

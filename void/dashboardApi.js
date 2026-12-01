@@ -23,14 +23,14 @@ function readImage(dataUrl) {
     const buf = Buffer.from(m[2], "base64");
     if (buf.length > MAX_IMG) throw new Error("الصورة أكبر من 3MB");
     const ok = (buf[0] === 0x89 && buf[1] === 0x50) || (buf[0] === 0xff && buf[1] === 0xd8) || (buf.slice(0, 4).toString() === "RIFF");
-    if (!ok) throw new Error("الملف مو صورة صحيحة");
+    if (!ok) throw new Error("الملف مب صورة صحيحة");
     return { buf, ext: m[1] === "png" ? ".png" : m[1] === "webp" ? ".webp" : ".jpg", b64: m[2] };
 }
 
 const frameOf = kind => { const b = Pro.get(`frame_${kind}`); return b ? Buffer.from(b, "base64") : null; };
 
 function mount(app, { client, gld, db, save, h }) {
-    const need = () => { const g = gld(); if (!g) throw new Error("البوت مش موجود في السيرفر — اتأكد من GUILD_ID"); return g; };
+    const need = () => { const g = gld(); if (!g) throw new Error("البوت مب موجود في السيرفر — تأكد من GUILD_ID"); return g; };
     const chOk = (g, id) => id === null || id === "" || (idOk(id) && g.channels.cache.has(id));
 
     // ───────────── تصميم البنر ─────────────
@@ -50,7 +50,7 @@ function mount(app, { client, gld, db, save, h }) {
         Pro.set(`frame_${k}`, img.b64);
         db[k].design = { ...banner.cleanDesign(db[k].design), frame: "custom" }; save();
     }));
-    // معاينة حية: التصميم يجي في الـ body بدون ما يتحفظ
+    // معاينة حية: التصميم يجي في الـ body من غير ما يتحفظ
     app.post("/api/preview/:kind", async (q, r) => {
         try {
             const k = kind(q), g = need(), m = g.members.me, name = m?.displayName || client.user.username;

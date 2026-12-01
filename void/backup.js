@@ -2,7 +2,7 @@
 //  نسخ احتياطي واسترجاع للبوت (كود + إعدادات + بيانات)
 //  • تلقائي: أي تعديل في الإعدادات/الداشبورد أو في ملفات الكود → نسخة zip تنرسل خاص للأونر
 //  • /backup  ← نسخة فورية      • /restore ← استرجاع من ملف أو من نسخة محفوظة
-//  • لو الأونر أرسل ملف nova-backup-*.zip للبوت (خاص أو سيرفر) يسترجعه تلقائيا ويعيد التشغيل
+//  • لو الأونر أرسل ملف norv-backup-*.zip للبوت (خاص أو سيرفر) يسترجعه تلقائيا ويعيد التشغيل
 //  الأمان: ما ينحط .env (التوكن) داخل النسخة أبدا، والاسترجاع للأونر المحدد فقط
 // ═══════════════════════════════════════════════════════════
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -49,7 +49,7 @@ function build(reason, { lite = false } = {}) {
     entries.push({ name: "manifest.json", data: Buffer.from(JSON.stringify({ format: FORMAT, createdAt: new Date().toISOString(), reason: String(reason || "").slice(0, 400), files: files.length, lite, node: process.version }, null, 1)) });
     for (const f of files) entries.push({ name: "app/" + f.rel, data: fs.readFileSync(f.abs) });
     for (const [n, p] of [["data.json", DATA_JSON], ["prodb.json", PRODB_JSON]]) { try { entries.push({ name: "store/" + n, data: fs.readFileSync(p) }); } catch {} }
-    return { buf: Zip.write(entries), name: `nova-backup-${stamp()}.zip`, count: files.length };
+    return { buf: Zip.write(entries), name: `norv-backup-${stamp()}.zip`, count: files.length };
 }
 
 // ───────────── النسخ المحلية ─────────────
@@ -60,7 +60,7 @@ function saveLocal(buf, name, reason) {
         fs.mkdirSync(BK_DIR, { recursive: true });
         fs.writeFileSync(path.join(BK_DIR, name), buf);
         const idx = readIndex(); idx[name] = { reason: String(reason || "").slice(0, 200), at: Date.now() };
-        const all = fs.readdirSync(BK_DIR).filter(f => /^nova-backup-.*\.zip$/.test(f)).sort();
+        const all = fs.readdirSync(BK_DIR).filter(f => /^(?:nova|norv)-backup-.*\.zip$/.test(f)).sort();
         for (const old of all.slice(0, Math.max(0, all.length - KEEP_LOCAL))) { fs.rmSync(path.join(BK_DIR, old), { force: true }); delete idx[old]; }
         fs.writeFileSync(indexFile(), JSON.stringify(idx));
     } catch (e) { console.error("[backup] local save:", e.message); }
@@ -68,14 +68,14 @@ function saveLocal(buf, name, reason) {
 function listLocal() {
     try {
         const idx = readIndex();
-        return fs.readdirSync(BK_DIR).filter(f => /^nova-backup-.*\.zip$/.test(f)).sort().reverse()
+        return fs.readdirSync(BK_DIR).filter(f => /^(?:nova|norv)-backup-.*\.zip$/.test(f)).sort().reverse()
             .map(f => ({ name: f, reason: (idx[f] || {}).reason || "", at: (idx[f] || {}).at || fs.statSync(path.join(BK_DIR, f)).mtimeMs }));
     } catch { return []; }
 }
 
 // ───────────── الإرسال ─────────────
 async function send(reason, { to } = {}) {
-    if (!client) throw new Error("البوت لسه ما جهز");
+    if (!client) throw new Error("البوت للحين ما جهز");
     let b = build(reason);
     saveLocal(b.buf, b.name, reason);
     let note = "";
@@ -112,7 +112,7 @@ const syntaxOk = (rel, buf) => { if (!rel.endsWith(".js")) return null; try { ne
 function inspect(buf) {
     const items = Zip.read(buf), map = new Map(items.map(i => [i.name, i.data]));
     let man; try { man = JSON.parse((map.get("manifest.json") || "").toString()); } catch {}
-    if (!man || man.format !== FORMAT) throw new Error("هذا الملف مو نسخة احتياطية من البوت");
+    if (!man || man.format !== FORMAT) throw new Error("هذا الملف مب نسخة احتياطية من البوت");
     if (!map.has("app/index.js")) throw new Error("النسخة ناقصة (ما فيها index.js)");
     const bad = [];
     for (const [n, d] of map) { if (n.startsWith("app/")) { const e = syntaxOk(n.slice(4), d); if (e) bad.push(e); } }
@@ -178,11 +178,11 @@ function init(c) {
         fs.watch(ROOT, { recursive: true }, (ev, file) => { if (!file) return; const rel = String(file).split(path.sep).join("/"); if (!skip(rel)) notify("تعديل كود", rel); }).on("error", () => {});
     } catch (e) { console.log("[backup] مراقبة الملفات غير متاحة:", e.message); }
 
-    // استرجاع تلقائي: الأونر يرسل ملف nova-backup-*.zip
+    // استرجاع تلقائي: الأونر يرسل ملف norv-backup-*.zip
     c.on("messageCreate", async m => {
         try {
             if (m.author.bot || !isAllowed(m.author.id)) return;
-            const att = m.attachments.find(a => /^nova-backup.*\.zip$/i.test(a.name || ""));
+            const att = m.attachments.find(a => /^(?:nova|norv)-backup.*\.zip$/i.test(a.name || ""));
             if (!att) return;
             const wait = await m.reply({ content: "⏳ جاري فحص النسخة واسترجاعها...", allowedMentions: { repliedUser: false } }).catch(() => null);
             try {
@@ -198,7 +198,7 @@ function init(c) {
             if (!i.isStringSelectMenu() || i.customId !== "bk_pick") return;
             if (!isAllowed(i.user.id)) return i.reply({ content: "ما عندك صلاحية.", ephemeral: true }).catch(() => {});
             const name = path.basename(i.values[0]), file = path.join(BK_DIR, name);
-            if (!fs.existsSync(file)) return i.update({ content: "❌ النسخة مو موجودة.", components: [] }).catch(() => {});
+            if (!fs.existsSync(file)) return i.update({ content: "❌ النسخة مب موجودة.", components: [] }).catch(() => {});
             await i.update({ content: "⏳ جاري الاسترجاع...", components: [] }).catch(() => {});
             try { const r = await restoreFromBuffer(fs.readFileSync(file), i.user.id); await i.editReply({ content: doneText(r) }).catch(() => {}); restartSoon(); }
             catch (e) { await i.editReply({ content: "❌ " + e.message }).catch(() => {}); }
