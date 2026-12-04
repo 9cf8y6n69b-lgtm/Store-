@@ -11,7 +11,7 @@ function mount(app, { client, gld, h }) {
         return {
             cfg: St.cfg(), products: St.products(), cats: St.CAT, pay: St.PAY, stats: St.stats(),
             coupons: Object.entries(St.coupons()).map(([code, c]) => ({ code, ...c })),
-            orders: St.listOrders(60).map(o => ({ id: o.id, user: name(o.userId), status: o.status, statusText: St.STATUS[o.status], items: o.items.map(i => i.name).join("، "), months: St.fmt(St.totalMonths(o)), amount: St.amountFor(St.totalMonths(o), o.pay), created: o.created, channelId: o.channelId, stars: o.stars || 0 })),
+            orders: St.listOrders(60).map(o => ({ id: o.id, user: name(o.userId), status: o.status, statusText: St.STATUS[o.status], items: o.items.map(i => i.name).join("، "), months: St.fmt(St.totalMonths(o)), amount: St.amountOf(o), created: o.created, channelId: o.channelId, stars: o.stars || 0 })),
             staff: St.topStaff(5).map(r => ({ name: name(r.id), points: r.points, paid: r.paid || 0, delivered: r.delivered || 0 }))
         };
     }));

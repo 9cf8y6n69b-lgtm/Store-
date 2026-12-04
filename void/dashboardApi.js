@@ -76,7 +76,7 @@ function mount(app, { client, gld, db, save, h }) {
         const cats = (b.categories || []).slice(0, 24).map(x => ({
             id: String(x.id || "").replace(/\W/g, "").slice(0, 20) || "c" + Math.random().toString(36).slice(2, 8),
             name: String(x.name || "").trim().slice(0, 80), description: String(x.description || "").slice(0, 100),
-            emoji: TA.cleanEmoji(x.emoji), roleId: x.roleId && g.roles.cache.has(x.roleId) ? x.roleId : null
+            emoji: TA.cleanEmoji(x.emoji, g.id), roleId: x.roleId && g.roles.cache.has(x.roleId) ? x.roleId : null
         })).filter(x => x.name);
         for (const k of ["panelChannelId", "requestChannelId", "ticketCategoryId"]) if (b[k] !== undefined && !chOk(g, b[k])) throw new Error("روم أو كاتيغوري غلط");
         const txt = k => String(b[k] ?? cur[k] ?? "").slice(0, 1500);
@@ -104,6 +104,23 @@ function mount(app, { client, gld, db, save, h }) {
         cfg[field] = file; TA.save(g.id, cfg);
     }));
     app.post("/api/v/emojis", h(async b => V.uploadEmojis(need(), { replace: !!(b && b.replace) })));
+    // معرض الإيموجيات المصممة + إضافتها للسيرفر
+    app.get("/api/v/emoji-gallery", h(async () => {
+        const g = need(); await g.emojis.fetch().catch(() => {});
+        const map = V.emojiMap(g.id), cnt = V.guildCounts(g);
+        return { limits: { tier: cnt.tier, limit: cnt.limit, static: cnt.st, animated: cnt.an },
+            items: V.EMOJI_ITEMS.map(it => ({ key: it.key, name: it.name, animated: it.animated, markup: map[it.key] || "", inServer: g.emojis.cache.some(e => e.name === it.name.replace(/^void_/, "norv_")) })) };
+    }));
+    app.get("/api/v/emoji-file/:name", (q, r) => {
+        const it = V.EMOJI_ITEMS.find(x => x.name === q.params.name);
+        if (!it) return r.status(404).end();
+        r.sendFile(it.file);
+    });
+    app.post("/api/v/emojis/server", h(async b => {
+        const g = need(), names = b && b.all ? V.EMOJI_ITEMS.map(x => x.name) : Array.isArray(b && b.names) ? b.names.map(String).slice(0, 400) : [];
+        if (!names.length) throw new Error("اختر إيموجيات أول");
+        return V.uploadToGuild(g, names);
+    }));
 
     // ───────────── اللوقات ─────────────
     app.get("/api/v/logs", h(async () => { const g = need(), c = LP.getCfg(g.id); return { types: LOG_TYPES.map(t => ({ key: t.key, label: t.label, emoji: t.emoji })), map: c.types, prisonRole: c.prisonRole || null }; }));
