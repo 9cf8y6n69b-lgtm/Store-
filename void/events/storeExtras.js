@@ -22,7 +22,7 @@ function invoiceEmbed(o) {
         { name: "💰 قبل الخصم", value: `${St.fmt(o.base)} شهر نيترو`, inline: true },
         { name: "🏷️ الخصم", value: `${disc}%${o.coupon ? ` (كوبون ${o.coupon})` : ""}`, inline: true },
         { name: "⏱️ بعد الخصم", value: `${St.fmt(total)} شهر نيترو`, inline: true },
-        { name: `${St.PAY[o.pay]?.emoji || "💳"} المبلغ المدفوع`, value: `**${St.amountFor(total, o.pay)}**` },
+        { name: `${St.PAY[o.pay]?.emoji || "💳"} المبلغ المدفوع`, value: `**${St.amountOf(o)}**` },
         { name: "🛡️ الضمان", value: c.warrantyEnabled ? `${c.warrantyDays} أيام من تاريخ التسليم` : "غير مفعّل" }
     ).setFooter({ text: `${c.storeName} • احتفظ بهذه الفاتورة` }).setTimestamp(o.paidAt || Date.now());
 }
@@ -35,7 +35,7 @@ h1{margin:0 0 4px}.m{color:#bfae98;font-size:14px}table{width:100%;border-collap
 <p>رقم الطلب: <b>#${o.id}</b><br>ايدي العميل: <b>${esc(o.userId)}</b><br>طريقة الدفع: <b>${esc(St.PAY[o.pay]?.label || o.pay)}</b></p>
 <table><tr><th>البند</th><th>المدة</th></tr>${rows}</table>
 <p>المجموع قبل الخصم: ${St.fmt(o.base)} شهر نيترو<br>الخصم: ${Number(o.bundle) + Number(o.couponPct || 0)}%${o.coupon ? ` (كوبون ${esc(o.coupon)})` : ""}<br>بعد الخصم: ${St.fmt(total)} شهر نيترو</p>
-<p class="t">المبلغ المدفوع: ${esc(St.amountFor(total, o.pay))}</p><p class="m">الضمان: ${c.warrantyEnabled ? c.warrantyDays + " أيام من تاريخ التسليم" : "غير مفعّل"}.</p></div></body></html>`;
+<p class="t">المبلغ المدفوع: ${esc(St.amountOf(o))}</p><p class="m">الضمان: ${c.warrantyEnabled ? c.warrantyDays + " أيام من تاريخ التسليم" : "غير مفعّل"}.</p></div></body></html>`;
 }
 async function sendInvoice(guild, o, channel) {
     const c = St.cfg(); if (!c.invoiceEnabled) return;
@@ -79,7 +79,7 @@ function reportData(from, to) {
     const months = delivered.reduce((s, o) => s + St.totalMonths(o), 0), base = delivered.reduce((s, o) => s + Number(o.base), 0);
     const byPay = {}, products = {}, staff = {}, customers = {};
     for (const o of delivered) {
-        const m = St.totalMonths(o); byPay[o.pay] = byPay[o.pay] || { orders: 0, amount: 0 }; byPay[o.pay].orders++; byPay[o.pay].amount += m * (c.rates[o.pay] || 0);
+        const m = St.totalMonths(o); byPay[o.pay] = byPay[o.pay] || { orders: 0, amount: 0 }; byPay[o.pay].orders++; byPay[o.pay].amount += St.amountNum(o);
         for (const it of o.items) products[it.name] = (products[it.name] || 0) + 1;
         if (o.deliveredBy) staff[o.deliveredBy] = (staff[o.deliveredBy] || 0) + 1; customers[o.userId] = (customers[o.userId] || 0) + m;
     }
@@ -94,7 +94,7 @@ function reportEmbed(d, label) {
         .setDescription(`🧾 طلبات جديدة: **${d.created}** • ✅ مسلّمة: **${d.delivered}** • ❌ ملغية: **${d.cancelled}**\n🛠️ قيد التنفيذ الحين: **${d.inProgress}** • ⏳ بانتظار الدفع: **${d.waiting}**`)
         .addFields({ name: "⏱️ المبيعات (أشهر نيترو بعد الخصم)", value: `**${St.fmt(d.months)}** شهر\nخصومات ممنوحة: ${St.fmt(d.discountMonths)} شهر`, inline: true });
     e.addFields(d.configured ? { name: "💰 الأرباح التقديرية", value: `الإيراد: **${money(d.revenue)}**\nالتكلفة: ${money(d.cost)}\nالصافي: **${money(d.profit)}**`, inline: true } : { name: "💰 الأرباح", value: "حدد «قيمة شهر نيترو» من الداشبورد ← المتجر لحساب الأرباح", inline: true });
-    const pay = Object.entries(d.byPay).map(([k, v]) => `${St.PAY[k]?.emoji || ""} ${St.PAY[k]?.label || k}: ${v.orders} طلب — ${St.fmt(v.amount)}`).join("\n");
+    const pay = Object.entries(d.byPay).map(([k, v]) => `${St.PAY[k]?.emoji || ""} ${St.PAY[k]?.label || k}: ${v.orders} طلب — ${St.fmt(v.amount)}${St.PAY[k]?.sym ? " " + St.PAY[k].sym : ""}`).join("\n");
     if (pay) e.addFields({ name: "💳 حسب طريقة الدفع", value: pay.slice(0, 1000) });
     if (d.products.length) e.addFields({ name: "🔥 الأكثر طلباً", value: d.products.map(([n, k], i) => `${i + 1}. ${n} — ${k}`).join("\n").slice(0, 1000), inline: true });
     if (d.staff.length) e.addFields({ name: "🛡️ أكثر الستاف تسليماً", value: d.staff.map(([id, k], i) => `${i + 1}. <@${id}> — ${k}`).join("\n"), inline: true });
@@ -104,7 +104,7 @@ function reportEmbed(d, label) {
 }
 function reportCsv(d) {
     const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`, rows = [["order", "user_id", "delivered_by", "pay", "nitro_months", "amount", "coupon", "created", "delivered_at"].join(",")];
-    for (const o of d.orders) rows.push([o.id, o.userId, o.deliveredBy || "", o.pay, St.fmt(St.totalMonths(o)), q(St.amountFor(St.totalMonths(o), o.pay)), o.coupon || "", new Date(o.created).toISOString(), o.deliveredAt ? new Date(o.deliveredAt).toISOString() : ""].join(","));
+    for (const o of d.orders) rows.push([o.id, o.userId, o.deliveredBy || "", o.pay, St.fmt(St.totalMonths(o)), q(St.amountOf(o)), o.coupon || "", new Date(o.created).toISOString(), o.deliveredAt ? new Date(o.deliveredAt).toISOString() : ""].join(","));
     return "\uFEFF" + rows.join("\n");
 }
 async function weeklyReport(guild) {
