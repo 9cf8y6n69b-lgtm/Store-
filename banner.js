@@ -238,6 +238,16 @@ async function infoCard({ title, sub, items, footer }) {
   ctx.textAlign = 'center'; ctx.fillStyle = '#cdb593'; ctx.font = F(26); ctx.fillText(String(footer || ''), W / 2, H - 56, W - 140);
   return c.toBuffer('image/png');
 }
+// صورة الترحيب الجاهزة + صورة العضو داخل الدائرة
+async function welcomeComposite({ base, avatar, x, y, r }) {
+  if (!CV) return null;
+  const av = await loadAvatar(avatar); if (!av) return null;
+  const img = await CV.loadImage(base), c = CV.createCanvas(img.width, img.height), ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(av, x - r, y - r, r * 2, r * 2); ctx.restore();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.lineWidth = 7; ctx.strokeStyle = '#e8d5b5'; ctx.stroke();
+  return c.toBuffer('image/png');
+}
 async function boostBanner(o) { return welcomeBanner(o); }
 
 const ICONS = ['ico_play', 'ico_pause', 'ico_skip', 'ico_stop', 'ico_loop', 'ico_loop1', 'ico_vdn', 'ico_vup', 'ico_star'];
@@ -265,4 +275,4 @@ function icon(name) {
   }
   return c.toBuffer('image/png');
 }
-module.exports = { available, welcomeBanner, feedbackBanner, reviewCard, boostBanner, panelCard, infoCard, icon, ICONS, asset, cleanDesign, DEFAULT_DESIGN };
+module.exports = { available, welcomeBanner, feedbackBanner, reviewCard, boostBanner, panelCard, infoCard, welcomeComposite, icon, ICONS, asset, cleanDesign, DEFAULT_DESIGN };

@@ -29,7 +29,7 @@ const DB = path.join(process.env.DATA_DIR || __dirname, 'data.json'); // لو ع
 const def = {
   protection: { invites: true, links: false, spam: true, badwords: false, raid: true, words: [], logChannel: '', spamLimit: 5, raidLimit: 6 },
   admin: { role: '' },
-  welcome: { enabled: false, mode: 'plain', v2: false, channel: '', role: '', banner: true, title: 'أهلاً بيك', line: 'أنت العضو رقم {count} في {server}', text: '**hey : {user}**\n**By : {inviter}**\n**Welcome to Norv Store**' },
+  welcome: { enabled: false, mode: 'plain', v2: false, avatarOn: true, avatarX: 462, avatarY: 609, avatarR: 244, channel: '', role: '', banner: true, title: 'أهلاً بيك', line: 'أنت العضو رقم {count} في {server}', text: '**hey : {user}**\n**By : {inviter}**\n**Welcome to Norv Store**' },
   feedback: { enabled: false, channel: '', outChannel: '', thanks: 'شكرًا لتقييمك!' },
   boost: { enabled: false, channel: '', banner: true, title: 'شكراً على البوست', line: '{server} صار فيه {boosts} بوست', text: '{user} شكراً على البوست! 💜 دعمك يفرق معنا' },
   suggest: { enabled: false, channel: '', outChannel: '', dm: true, count: 0, panelTitle: '💡 اكتب اقتراحك', panelText: 'اضغط الزر واكتب اقتراحك، وبينرسل لروم الاقتراحات ويصوّت عليه الأعضاء.' },
@@ -537,7 +537,13 @@ async function sendWelcome(m, ch, inviterId) {
     const inv = inviterId === undefined ? await findInviter(m) : inviterId;
     const text = fill(W.text, m).replace(/\{inviter\}/g, inv ? `<@${inv}>` : 'غير معروف').slice(0, 1900);
     const file = welcomeImagePath();
-    return ch.send({ content: text, files: fs.existsSync(file) ? [new AttachmentBuilder(file, { name: 'welcome' + path.extname(file) })] : [], allowedMentions: { users: [m.id, ...(inv ? [inv] : [])] } });
+    let files = null;
+    if (W.avatarOn !== false && fs.existsSync(file)) {            // صورة العضو داخل الدائرة
+      const buf = await banner.welcomeComposite({ base: file, avatar: m.user.displayAvatarURL({ extension: 'png', size: 512 }), x: +W.avatarX || 462, y: +W.avatarY || 609, r: +W.avatarR || 244 }).catch(e => { console.log('welcome image:', e.message); return null; });
+      if (buf) files = [new AttachmentBuilder(buf, { name: 'welcome.png' })];
+    }
+    if (!files) files = fs.existsSync(file) ? [new AttachmentBuilder(file, { name: 'welcome' + path.extname(file) })] : [];
+    return ch.send({ content: text, files, allowedMentions: { users: [m.id, ...(inv ? [inv] : [])] } });
   }
   const img = W.banner ? await banner.welcomeBanner({ title: W.title, name: m.displayName, avatar: m.user.displayAvatarURL({ extension: 'png', size: 256 }), line: fill(W.line, m), design: W.design, frameBuf: dashApi.frameOf('welcome') }).catch(() => null) : null;
   await ch.send({ ...V(null, fill(W.text, m).replace(/\{inviter\}/g, '—'), { image: img ? 'attachment://welcome.png' : undefined, top: true, brand: 'line', files: img ? [new AttachmentBuilder(img, { name: 'welcome.png' })] : undefined }), allowedMentions: { users: [m.id] } });
@@ -823,7 +829,11 @@ app.get('/api/state', h(async () => {
 app.get('/api/preview/:kind', async (q, r) => {
   try {
     const m = gld().members.me, name = m?.displayName || client.user.username, avatar = client.user.displayAvatarURL({ extension: 'png', size: 256 }), k = q.params.kind;
-    if (k === 'welcome' && db.welcome.mode !== 'card') return r.type('png').sendFile(welcomeImagePath());
+    if (k === 'welcome' && db.welcome.mode !== 'card') {
+      const W = db.welcome, f = welcomeImagePath();
+      const buf = W.avatarOn !== false ? await banner.welcomeComposite({ base: f, avatar: avatar, x: +W.avatarX || 462, y: +W.avatarY || 609, r: +W.avatarR || 244 }).catch(() => null) : null;
+      return buf ? r.type('png').send(buf) : r.type('png').sendFile(f);
+    }
     const buf = k === 'welcome' ? await banner.welcomeBanner({ title: db.welcome.title, name, avatar, line: fill(db.welcome.line, m), design: db.welcome.design, frameBuf: dashApi.frameOf('welcome') })
       : k === 'boost' ? await banner.boostBanner({ title: fill(db.boost.title, m), name, avatar, line: fill(db.boost.line, m), design: db.boost.design, frameBuf: dashApi.frameOf('boost') })
       : await banner.reviewCard({ name, avatar, stars: 4, text: 'خدمة ممتازة وسرعة في التسليم، أنصح فيهم بقوة! 💜\nشكراً Norv Store على التعامل الراقي.' });
@@ -841,10 +851,10 @@ app.post('/api/welcome/image', express.raw({ type: '*/*', limit: '12mb' }), (q, 
     const ext = b.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? 'png' : b[0] === 0xff && b[1] === 0xd8 ? 'jpg' : b.slice(0, 4).toString() === 'RIFF' && b.slice(8, 12).toString() === 'WEBP' ? 'webp' : b.slice(0, 3).toString() === 'GIF' ? 'gif' : null;
     if (!ext) throw new Error('لازم صورة (png / jpg / webp / gif)');
     for (const x of ['png', 'jpg', 'jpeg', 'webp', 'gif']) fs.rmSync(path.join(path.dirname(DB), 'welcome_custom.' + x), { force: true });
-    fs.writeFileSync(path.join(path.dirname(DB), 'welcome_custom.' + ext), b); r.json({ ok: 1 });
+    fs.writeFileSync(path.join(path.dirname(DB), 'welcome_custom.' + ext), b); db.welcome.avatarOn = false; save(); r.json({ ok: 1 });
   } catch (e) { r.status(400).json({ error: e.message }); }
 });
-app.post('/api/welcome/image/reset', h(async () => { for (const x of ['png', 'jpg', 'jpeg', 'webp', 'gif']) fs.rmSync(path.join(path.dirname(DB), 'welcome_custom.' + x), { force: true }); }));
+app.post('/api/welcome/image/reset', h(async () => { for (const x of ['png', 'jpg', 'jpeg', 'webp', 'gif']) fs.rmSync(path.join(path.dirname(DB), 'welcome_custom.' + x), { force: true }); Object.assign(db.welcome, { avatarOn: true, avatarX: 462, avatarY: 609, avatarR: 244 }); save(); }));
 app.post('/api/welcome/test', h(async () => { const ch = gld().channels.cache.get(db.welcome.channel); if (!ch) throw new Error('اختار روم الترحيب واحفظ الأول'); await sendWelcome(gld().members.me, ch); }));
 app.get('/api/music/diag', h(async () => diag()));
 app.post('/api/music/test', h(async b => { await testTone(b.voice); }));
