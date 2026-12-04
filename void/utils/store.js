@@ -9,7 +9,8 @@ const DEF = require("./store_defaults.json");
 const PAY = {
     nitro: { label: "نيترو (أشهر)", emoji: "💎" }, boost: { label: "بوست", emoji: "🚀" },
     robux: { label: "روبوكس", emoji: "🟡" }, credit: { label: "كردت", emoji: "🪙" },
-    vbucks: { label: "في بوكس", emoji: "🎮" }, uc: { label: "شدات ببجي", emoji: "🔫" }
+    vbucks: { label: "في بوكس", emoji: "🎮" }, uc: { label: "شدات ببجي", emoji: "🔫" },
+    usd: { label: "دولار ($)", emoji: "💵", direct: true, cur: "USD", sym: "$" }, sar: { label: "ريال سعودي (ر.س)", emoji: "💵", direct: true, cur: "SAR", sym: "ر.س" }
 };
 const CAT = { basic: "🟢 بوتات بسيطة", standard: "🔵 بوتات متوسطة", premium: "🟣 بوتات متقدمة", package: "📦 الباقات" };
 const STATUS = { pending: "⏳ بانتظار الدفع", paid: "💳 تم الدفع", delivered: "✅ تم التسليم", cancelled: "❌ ملغي" };
@@ -60,6 +61,7 @@ function saveProducts(list) {
         emoji: String(p.emoji || "🤖").slice(0, 60),
         active: p.active !== false,
         mode: p.mode === "send" ? "send" : "run",
+        priceUsd: Math.max(0, Math.min(1e7, Number(p.priceUsd) || 0)), priceSar: Math.max(0, Math.min(1e7, Number(p.priceSar) || 0)),
         botName: String(p.botName || "").trim().slice(0, 60),
         file: p.file && /^[\w.\-]{1,120}$/.test(p.file.stored || "") ? { name: String(p.file.name || p.file.stored).slice(0, 100), stored: p.file.stored, size: Number(p.file.size) || 0 } : null
     }));
@@ -76,6 +78,19 @@ function price(prods, couponPct = 0) {
     return { base, bundle, couponPct };
 }
 const totalMonths = o => o.base * (1 - (Number(o.bundle) + Number(o.couponPct || 0)) / 100);
+const PRICE_KEY = { usd: "priceUsd", sar: "priceSar" };
+// مبلغ الطلب كرقم: الدفع بالدولار/الريال من أسعار المنتجات مباشرة (بعد الخصم)، وغيره أشهر × معدل الدفع
+function amountNum(o) {
+    const disc = (Number(o.bundle) + Number(o.couponPct || 0)) / 100;
+    return PAY[o.pay]?.direct ? Number(o.priceBase || 0) * (1 - disc) : totalMonths(o) * (cfg().rates[o.pay] || 0);
+}
+const amountOf = o => PAY[o.pay]?.direct ? `${fmt(amountNum(o))} ${PAY[o.pay].sym}` : `${fmt(amountNum(o))} ${PAY[o.pay]?.label || o.pay}`;
+// طرق الدفع المتاحة للمنتجات المختارة: الدولار/الريال لازم كل المنتجات لها سعر، والباقي لازم يكون له معدل
+function payOptions(prods) {
+    const c = cfg(), real = prods.filter(p => p.id !== "custom");
+    return Object.keys(PAY).filter(k => PAY[k].direct ? real.length && real.length === prods.length && real.every(p => Number(p[PRICE_KEY[k]]) > 0) : Number(c.rates[k]) > 0);
+}
+const directTotal = (prods, pay) => prods.reduce((s, p) => s + Number(p[PRICE_KEY[pay]] || 0), 0);
 const amountFor = (months, pay) => `${fmt(months * (cfg().rates[pay] || 0))} ${PAY[pay]?.label || pay}`;
 const payInfo = k => cfg().payInfo[k] || "";
 
@@ -83,7 +98,7 @@ function pricesEmbed() {
     const c = cfg(), e = new EmbedBuilder().setColor(COLOR).setTitle("💰 قائمة الأسعار — Norv Store");
     for (const [cat, name] of Object.entries(CAT)) {
         const rows = activeProducts().filter(p => p.category === cat);
-        if (rows.length) e.addFields({ name, value: rows.map(r => `${r.emoji} ${r.name} — **${fmt(r.months)} شهر**`).join("\n").slice(0, 1024), inline: true });
+        if (rows.length) e.addFields({ name, value: rows.map(r => `${r.emoji} ${r.name} — ${[r.priceSar > 0 ? `**${fmt(r.priceSar)} ر.س**` : "", r.priceUsd > 0 ? `**${fmt(r.priceUsd)}$**` : "", r.months > 0 ? `${fmt(r.months)} شهر` : ""].filter(Boolean).join(" • ") || "—"}`).join("\n").slice(0, 1024), inline: true });
     }
     if (!e.data?.fields?.length && !(e.d && e.d.fields && e.d.fields.length)) e.setDescription("للحين ما فيه منتجات، تابع الإدارة.");
     const offers = [c.bundleDiscount > 0 ? `• باقة ${c.bundleMin} بوتات = خصم ${c.bundleDiscount}%` : "", c.allBotsMonths > 0 ? `• كل البوتات = نيترو ${c.allBotsMonths} شهر` : "", c.customMin > 0 ? `• بوت مخصص بالكامل من ${c.customMin} أشهر` : ""].filter(Boolean);
@@ -135,6 +150,6 @@ function stats() {
 }
 
 module.exports = {
-    PAY, CAT, STATUS, COLOR, FILES_DIR, filePath, fmt, cfg, setCfg, products, activeProducts, saveProducts, price, totalMonths, amountFor, payInfo, pricesEmbed,
+    PAY, CAT, STATUS, COLOR, FILES_DIR, filePath, fmt, cfg, setCfg, products, activeProducts, saveProducts, price, totalMonths, amountFor, amountNum, amountOf, payOptions, directTotal, payInfo, pricesEmbed,
     getOrder, saveOrder, newOrder, listOrders, userOrders, openOrdersOf, byChannel, coupons, saveCoupons, useCoupon, addStaffPoints, topStaff, stats
 };

@@ -25,7 +25,7 @@ const EMOJI_ITEMS = (() => {
     } catch { return []; }
 })();
 const EMOJI_KEYS = EMOJI_ITEMS.map(x => x.key);
-const EMOJI_DESIGN = "norv-store-1"; // غيّرها لو غيّرت تصميم الإيموجيات ليتم استبدالها تلقائياً  // حد ديسكورد 50 إيموجي للسيرفر بدون بوست
+const EMOJI_DESIGN = "norv-store-2"; // غيّرها لو غيّرت تصميم الإيموجيات ليتم استبدالها تلقائياً  // حد ديسكورد 50 إيموجي للسيرفر بدون بوست
 
 
 // رموز زخرفية (مب إيموجي) تظهر في النص لو الإيموجيات المخصصة ما انرفعت
@@ -70,6 +70,25 @@ async function uploadEmojis(guild, { replace = false } = {}) {
         map[it.key] = emoji.toString();
     }
     Pro.set(emojiKey(guild.id), map);
+    return report;
+}
+
+// إضافة الإيموجيات المصممة للسيرفر نفسه (إيموجيات السيرفر، حدها حسب مستوى البوست: 50 / 100 / 150 / 250 لكل نوع)
+const GUILD_LIMIT = [50, 100, 150, 250];
+const guildCounts = guild => ({ tier: Number(guild.premiumTier) || 0, limit: GUILD_LIMIT[Number(guild.premiumTier) || 0] ?? 50, st: guild.emojis.cache.filter(e => !e.animated).size, an: guild.emojis.cache.filter(e => e.animated).size });
+async function uploadToGuild(guild, names) {
+    const report = { created: [], existed: [], failed: [] };
+    await guild.emojis.fetch().catch(() => {});
+    const c = guildCounts(guild); let { st, an } = c;
+    for (const n of names) {
+        const it = EMOJI_ITEMS.find(x => x.name === n || x.key === n);
+        if (!it) { report.failed.push(`${n} (مب موجود)`); continue; }
+        const gname = it.name.replace(/^void_/, "norv_");
+        if (guild.emojis.cache.some(e => e.name === gname)) { report.existed.push(gname); continue; }
+        if ((it.animated ? an : st) >= c.limit) { report.failed.push(`${gname} (السيرفر وصل الحد ${c.limit})`); continue; }
+        try { await guild.emojis.create({ attachment: it.file, name: gname }); it.animated ? an++ : st++; report.created.push(gname); }
+        catch (e) { report.failed.push(`${gname} (${String(e.message).slice(0, 60)})`); }
+    }
     return report;
 }
 
@@ -178,6 +197,11 @@ module.exports = {
     ICON_PATH,
     EMOJI_KEYS,
     ensureEmojis,
+    emojiMap,
+    EMOJI_ITEMS,
+    GUILD_LIMIT,
+    guildCounts,
+    uploadToGuild,
     icon,
     btnEmoji,
     uploadEmojis,

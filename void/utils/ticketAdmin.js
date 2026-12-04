@@ -63,11 +63,22 @@ function restoreImages(client) {
     }
 }
 
-function cleanEmoji(value) {
-    const text = String(value || "").trim();
+// يقبل: إيموجي عادي (حتى المركّب والأرقام والأعلام)، إيموجي مخصص <:اسم:ايدي> أو اسم:ايدي، أو اسم إيموجي مصمم (ticket / void_ticket / :ticket:)
+// وإذا الإيموجي غلط يرمي رسالة واضحة بدل ما يحذفه بصمت
+function cleanEmoji(value, guildId) {
+    let text = String(value ?? "").trim();
+    if (!text) return null;
     if (/^<a?:\w+:\d+>$/.test(text)) return text;
-    if (/^(\p{Extended_Pictographic}[️‍]*)+$/u.test(text)) return text;
-    return null;
+    const m = /^(a?):?(\w{2,32}):(\d{15,25})$/.exec(text.replace(/^<|>$/g, ""));
+    if (m) return `<${m[1] ? "a" : ""}:${m[2]}:${m[3]}>`;
+    const key = text.replace(/^:|:$/g, "").replace(/^void_/, "").toLowerCase();
+    if (/^\w{2,32}$/.test(key) && !/^\d+$/.test(key)) {
+        const map = V.emojiMap(guildId || process.env.GUILD_ID || "");
+        if (map[key]) return map[key];
+    }
+    const uni = /^(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|(?:\p{Extended_Pictographic}|\p{Emoji_Presentation})(?:\uFE0F|\p{Emoji_Modifier})*(?:\u200D(?:\p{Extended_Pictographic}|\p{Emoji_Presentation})(?:\uFE0F|\p{Emoji_Modifier})*)*)+$/u;
+    if (uni.test(text)) return text;
+    throw new Error(`الإيموجي «${text.slice(0, 20)}» مب صحيح — حط إيموجي عادي، أو إيموجي مخصص بصيغة <:اسم:ايدي>، أو اختر من قائمة الإيموجيات المصممة`);
 }
 
 // ───────────── لوحة الأعضاء (القائمة) ─────────────
