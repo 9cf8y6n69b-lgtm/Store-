@@ -5,6 +5,20 @@ const post = (p, b) => api(p, b || {});
 const dl = (btn, fn, ok) => run(btn, fn, ok);
 const btn = (txt, icon, fn, cls) => { const b = E('button', { class: 'btn', type: 'button', html: (icon ? ic(icon) : '') + '' }); b.append(txt); if (cls) b.style.cssText = cls; b.onclick = () => dl(b, fn); return b; };
 const ghost = 'background:var(--s3);color:#fff';
+// قائمة اختيار الإيموجيات المصممة (تنفتح فوق الصفحة، الضغطة تحط الإيموجي)
+let _gal = null;
+async function emojiGallery(force) { if (!_gal || force) _gal = await api('v/emoji-gallery'); return _gal; }
+async function openEmojiPicker(onPick) {
+  let g; try { g = await emojiGallery(); } catch (e) { return toast(e.message, true); }
+  const back = E('div', { style: 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:grid;place-items:center;padding:14px' });
+  const box = E('div', { class: 'card', style: 'width:min(560px,100%);max-height:80vh;overflow:auto;margin:0' });
+  const q = E('input', { type: 'text', placeholder: 'ابحث باسم الإيموجي (مثل cart / ticket / bot)' }), grid = E('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:10px' });
+  const draw = () => grid.replaceChildren(...g.items.filter(x => x.markup && x.key.includes(q.value.trim().toLowerCase())).map(x => { const b = E('button', { type: 'button', title: x.key, style: 'background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:8px 4px;display:grid;gap:4px;place-items:center;color:#f3ebe0;cursor:pointer;font-size:10px' }, E('img', { src: '/api/v/emoji-file/' + x.name, style: 'width:36px;height:36px' }), x.key); b.onclick = () => { onPick(x.markup); back.remove(); }; return b; }));
+  q.oninput = draw; draw();
+  const hint = g.items.some(x => x.markup) ? '' : E('div', { class: 'hint' }, 'ما انرفعت إيموجيات البوت للحين — من تبويب «الإيموجيات» اضغط «رفع للبوت».');
+  box.append(E('div', { style: 'display:flex;justify-content:space-between;align-items:center' }, E('b', {}, 'اختر إيموجي'), E('button', { class: 'ib', type: 'button', html: ic('x'), onclick: () => back.remove() })), q, hint, grid);
+  back.onclick = e => { if (e.target === back) back.remove(); }; back.append(box); document.body.append(back);
+}
 const field = (label, input) => E('label', { class: 'f' }, E('span', {}, label), input);
 const sel = (items, value, onch, empty) => { const s = E('select'); if (empty !== undefined) s.append(E('option', { value: '' }, empty)); items.forEach(x => s.append(E('option', { value: x.id }, x.name))); s.value = value || ''; s.onchange = () => onch(s.value); return s; };
 const toggle = (on, onch) => { const i = E('input', { type: 'checkbox' }); i.checked = !!on; i.onchange = () => onch(i.checked); return E('label', { class: 'sw' }, i, E('i')); };
@@ -111,7 +125,8 @@ mkTab('vtickets', 'التكت المتقدم', 'طلب ← قبول/رفض ← �
     const ds = E('input', { type: 'text', placeholder: 'وصف' }); ds.value = x.description || ''; ds.oninput = () => x.description = ds.value;
     const rl = sel(roles(), x.roleId, v => x.roleId = v || null, 'بدون رتبة خاصة');
     const del = E('button', { class: 'ib', type: 'button', html: ic('trash') }); del.onclick = () => { c.categories.splice(k, 1); drawCats(); };
-    catsBox.append(E('div', { class: 'vrow' }, em, nm, ds, rl, del)); }); };
+    const pk = E('button', { class: 'ib', type: 'button', title: 'اختر إيموجي مصمم', html: ic('smile') }); pk.onclick = () => openEmojiPicker(m => { em.value = m; x.emoji = m; });
+    catsBox.append(E('div', { class: 'vrow', style: 'grid-template-columns:150px 1fr 1fr 1fr 44px' }, E('div', { style: 'display:flex;gap:4px' }, em, pk), nm, ds, rl, del)); }); };
   drawCats();
   const imgCard = (kind, label) => E('div', { class: 'grp' }, E('h4', {}, label), E('div', { class: 'sub', style: 'margin-bottom:8px' }, hasImg[kind] ? 'صورة مخصصة مرفوعة' : 'الصورة الافتراضية (Norv Store)'),
     E('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, btn('رفع صورة', 'img', async () => { const data = await new Promise(ok => pickFile(ok)); await post('v/tickets/image', { kind, data }); hasImg[kind] = true; toast('انرفعت الصورة'); load(); }, ghost), btn('حذف المخصصة', 'trash', async () => { await post('v/tickets/image', { kind, clear: true }); hasImg[kind] = false; toast('رجعت للافتراضية'); load(); }, ghost)));
@@ -295,7 +310,7 @@ mkTab('vstore', 'المتجر', 'المنتجات والأسعار والكوب�
   Object.entries(r.pay).forEach(([k, v]) => {
     const rate = E('input', { type: 'number', min: 0, step: 'any' }); rate.value = c.rates[k]; rate.oninput = () => { if (rate.value !== '') c.rates[k] = Number(rate.value); };
     const info = E('textarea', { style: 'min-height:90px' }); info.value = c.payInfo[k] || ''; info.oninput = () => c.payInfo[k] = info.value;
-    payBox.append(E('div', { class: 'grp' }, E('h4', {}, v.emoji + ' ' + v.label), field('المعدل لكل شهر نيترو', rate), field('تعليمات الدفع (تظهر للعميل بعد الطلب)', info)));
+    payBox.append(E('div', { class: 'grp' }, E('h4', {}, v.emoji + ' ' + v.label), ...(v.direct ? [E('div', { class: 'hint' }, 'السعر يتحدد لكل منتج من «المنتجات» (خانة ' + v.sym + ')، وما يحتاج معدل.')] : [field('المعدل لكل شهر', rate)]), field('تعليمات الدفع (تظهر للعميل بعد الطلب)', info)));
   });
   const payCard = E('div', { class: 'card' }, E('h3', { html: ic('key') + 'الدفع والمعدلات' }), payBox);
   const saveCfg = btn('حفظ الإعدادات والدفع', 'save', async () => { await post('v/store/cfg', { cfg: c }); toast('انحفظت إعدادات المتجر'); });
@@ -311,7 +326,8 @@ mkTab('vstore', 'المتجر', 'المنتجات والأسعار والكوب�
       // ملف البوت: اسم + رفع ملف، يتسلّم للعميل تلقائياً بعد تأكيد الدفع
       const bn = E('input', { type: 'text', placeholder: 'اسم البوت عند التسليم (اختياري)' }); bn.value = x.botName || ''; bn.oninput = () => x.botName = bn.value;
       const md = sel([{ id: 'run', name: 'يشتغل للعميل (توكن + سيرفر)' }, { id: 'send', name: 'يرسل الملف للعميل' }], x.mode || 'run', v => x.mode = v);
-      const fileRow = E('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 12px;padding:8px 10px;border:1px dashed var(--line);border-radius:12px' }, E('span', {}, '📦'), bn, md);
+      const pr = (k, ph) => { const i = E('input', { type: 'number', min: 0, step: 'any', placeholder: ph, style: 'width:110px' }); i.value = x[k] || ''; i.oninput = () => x[k] = Number(i.value) || 0; return i; };
+      const fileRow = E('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 12px;padding:8px 10px;border:1px dashed var(--line);border-radius:12px' }, E('span', {}, '📦'), pr('priceSar', 'سعر ر.س'), pr('priceUsd', 'سعر $'), bn, md);
       if (x.id > 0) {
         const up = E('input', { type: 'file', style: 'display:none' });
         up.onchange = async () => { const f = up.files[0]; if (!f) return; if (f.size > 25 * 1024 * 1024) return toast('الملف أكبر من 25MB', true); try { const res = await fetch('/api/v/store/botfile?id=' + x.id + '&name=' + encodeURIComponent(f.name), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: f }); const j = await res.json(); if (!res.ok) throw new Error(j.error || 'فشل الرفع'); x.file = j.file; toast('انرفع الملف'); drawP(); } catch (e) { toast(e.message, true); } };
@@ -323,25 +339,26 @@ mkTab('vstore', 'المتجر', 'المنتجات والأسعار والكوب�
     }));
   }; drawP();
   // إضافة بوت جديد بخطوة وحدة: الاسم + الملف + المدة
-  const qa = { name: '', botName: '', months: '', mode: 'run', file: null };
+  const qa = { name: '', botName: '', months: '', priceSar: '', priceUsd: '', mode: 'run', file: null };
   const qi = (k, ph, type = 'text') => { const i = E('input', { type, placeholder: ph }); i.oninput = () => qa[k] = i.value; return i; };
   const qf = E('input', { type: 'file', accept: '.zip,.js' }); qf.onchange = () => qa.file = qf.files[0] || null;
   const quick = E('div', { class: 'grp', style: 'margin-bottom:14px' }, E('h4', {}, '➕ إضافة بوت جديد'),
     E('div', { class: 'two' }, qi('name', 'اسم المنتج (يظهر للعميل)'), qi('botName', 'اسم البوت (اختياري)')),
-    E('div', { class: 'two' }, qi('months', 'المدة/السعر بالأشهر (مثال 1 أو 0.5)', 'number'), sel([{ id: 'run', name: 'يشتغل للعميل (يطلب توكن وايدي سيرفر)' }, { id: 'send', name: 'يرسل الملف للعميل' }], 'run', v => qa.mode = v)),
+    E('div', { class: 'two' }, qi('priceSar', 'السعر بالريال (ر.س)', 'number'), qi('priceUsd', 'السعر بالدولار ($)', 'number')),
+    E('div', { class: 'two' }, qi('months', 'مدة الاشتراك بالأشهر (مثال 1 أو 0.5)', 'number'), sel([{ id: 'run', name: 'يشتغل للعميل (يطلب توكن وايدي سيرفر)' }, { id: 'send', name: 'يرسل الملف للعميل' }], 'run', v => qa.mode = v)),
     field('ملف البوت (zip فيه index.js، أو ملف js)', qf),
     E('div', { class: 'hint' }, 'لو داخل الملف لوحة تحكم (سيرفر ويب)، تتولّد للعميل لوحة خاصة تلقائي. تقدر تحط ملف norv.json فيه {"entry":"index.js","dashboard":true}.'),
     btn('إضافة المنتج', 'plus', async () => {
       if (!qa.name.trim()) throw new Error('اكتب اسم المنتج'); if (!qa.file) throw new Error('اختر ملف البوت');
       if (qa.file.size > 60 * 1024 * 1024) throw new Error('الملف أكبر من 60MB');
-      const res = await post('v/store/products', { list: [...P, { id: 0, category: 'basic', name: qa.name.trim(), botName: qa.botName.trim(), months: Number(qa.months) || 0, emoji: '🤖', active: true, mode: qa.mode }] });
+      const res = await post('v/store/products', { list: [...P, { id: 0, category: 'basic', name: qa.name.trim(), botName: qa.botName.trim(), months: Number(qa.months) || 0, priceSar: Number(qa.priceSar) || 0, priceUsd: Number(qa.priceUsd) || 0, emoji: '🤖', active: true, mode: qa.mode }] });
       const mine = res.list.filter(x => x.name === qa.name.trim()).pop(); if (!mine) throw new Error('ما انحفظ المنتج');
       const up = await fetch('/api/v/store/botfile?id=' + mine.id + '&name=' + encodeURIComponent(qa.file.name), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: qa.file });
       const j = await up.json(); if (!up.ok) throw new Error(j.error || 'فشل رفع الملف');
       toast('انضاف المنتج مع الملف'); load();
     }));
   const pCard = E('div', { class: 'card' }, E('h3', { html: ic('panel') + 'المنتجات والأسعار' }), quick,
-    E('div', { class: 'hint' }, 'الإيموجي · الاسم · المدة/السعر بالأشهر · القسم · مفعّل. تحت كل منتج: اسم البوت ونوع التسليم والملف.'), pBox,
+    E('div', { class: 'hint' }, 'الإيموجي · الاسم · المدة بالأشهر (تحدد مدة الاشتراك) · القسم · مفعّل. تحت كل منتج: السعر بالريال والدولار، اسم البوت، نوع التسليم، والملف. الدفع بالدولار/الريال يظهر للعميل بس لو كل منتجاته لها سعر بهالعملة.'), pBox,
     E('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, btn('إضافة منتج', 'plus', async () => { P.push({ id: 0, category: 'basic', name: '', months: 1, emoji: '🤖', active: true }); drawP(); }, ghost),
       btn('حفظ المنتجات', 'save', async () => { await post('v/store/products', { list: P }); toast('انحفظت المنتجات'); load(); }),
       btn('حذف كل المنتجات', 'trash', async () => { if (!confirm('تحذف كل المنتجات وملفاتها؟')) return; for (const x of P) if (x.file) await post('v/store/botfile/delete', { id: x.id }).catch(() => {}); await post('v/store/products', { list: [] }); toast('انحذفت كل المنتجات'); load(); }, ghost)));
@@ -616,6 +633,31 @@ mkTab('vinst', 'المشتركين', 'بوتات العملاء الشغّالة
   body.replaceChildren(E('div', { class: 'grid', style: 'margin-bottom:16px' }, stat(r.list.length, 'كل المشتركين', 'users'), stat(r.list.filter(b => b.state === 'online').length, 'شغّالة', 'check'), stat(r.list.filter(b => b.suspended).length, 'معلّقة', 'alert'), stat(r.list.filter(b => b.dashboard).length, 'عندها لوحة', 'panel')),
     ...(r.base ? [] : [E('div', { class: 'hint', style: 'margin-bottom:12px' }, '⚠️ حط PUBLIC_URL (رابط موقعك) في Environment عشان روابط لوحات البوتات تطلع كاملة.')]),
     add, ...(r.list.length ? r.list.map(mk) : [E('div', { class: 'card sub' }, 'ما فيه مشتركين للحين — يظهرون هنا بعد ما العميل يدفع ويفعّل بوته')]));
+});
+
+// ── الإيموجيات: معرض إيموجيات Norv Store + رفعها للبوت وللسيرفر
+mkTab('vemoji', 'الإيموجيات', 'إيموجيات Norv Store بدون خلفية (ثابتة ومتحركة): ارفعها للبوت أو ضيفها لسيرفرك', 'smile', async function load() {
+  const body = $('#vemoji .body'); const g = await emojiGallery(true);
+  const sel_ = new Set(), info = E('pre', { class: 'sub', style: 'white-space:pre-wrap' });
+  const L = g.limits, cnt = E('div', { class: 'hint' });
+  const upd = () => { cnt.textContent = `السيرفر (مستوى بوست ${L.tier}): ثابتة ${L.static}/${L.limit} • متحركة ${L.animated}/${L.limit} • المحدد: ${sel_.size}`; }; upd();
+  const q = E('input', { type: 'text', placeholder: 'ابحث بالاسم' }), grid = E('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:12px' });
+  const draw = () => grid.replaceChildren(...g.items.filter(x => x.key.includes(q.value.trim().toLowerCase())).map(x => {
+    const on = sel_.has(x.name), b = E('button', { type: 'button', style: `background:var(--s2);border:1px solid ${on ? '#d9c3a0' : 'var(--line)'};border-radius:12px;padding:8px 4px;display:grid;gap:4px;place-items:center;color:#f3ebe0;cursor:pointer;font-size:10px;position:relative` },
+      E('img', { src: '/api/v/emoji-file/' + x.name, style: 'width:40px;height:40px' }), x.key, E('span', { style: 'font-size:9px;opacity:.7' }, `${x.markup ? 'بوت ✓' : ''} ${x.inServer ? 'سيرفر ✓' : ''}`.trim() || '—'));
+    b.onclick = () => { on ? sel_.delete(x.name) : sel_.add(x.name); upd(); draw(); }; return b; }));
+  q.oninput = draw; draw();
+  const show = (rep, what) => { info.textContent = `${what}\nانضاف: ${rep.created.length} • موجود: ${rep.existed.length} • فشل: ${rep.failed.length}` + (rep.failed.length ? '\n' + rep.failed.slice(0, 8).join('\n') : ''); };
+  body.replaceChildren(
+    E('div', { class: 'card' }, E('h3', { html: ic('smile') + 'إيموجيات البوت' }), E('div', { class: 'sub', style: 'margin-bottom:10px' }, 'تشتغل بالرسائل والأزرار مباشرة بدون ما تاخذ من خانات السيرفر.'),
+      E('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' },
+        btn('رفع الناقص للبوت', 'plus', async () => { show(await post('v/emojis'), 'إيموجيات البوت'); _gal = null; load(); }),
+        btn('استبدال كل إيموجيات البوت', 'plus', async () => { if (!confirm('يحذف إيموجيات البوت ويرفعها من جديد. تكمل؟')) return; show(await post('v/emojis', { replace: true }), 'إيموجيات البوت'); _gal = null; load(); }, ghost)), info),
+    E('div', { class: 'card' }, E('h3', { html: ic('plus') + 'إضافة للسيرفر' }), E('div', { class: 'sub', style: 'margin-bottom:10px' }, 'تنضاف بإسم norv_… وتقدر تستخدمها أي مكان بالسيرفر (حدها حسب مستوى البوست).'), cnt,
+      E('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin:10px 0' },
+        btn('إضافة المحدد للسيرفر', 'plus', async () => { if (!sel_.size) throw new Error('اضغط على إيموجيات تحددها أول'); show(await post('v/emojis/server', { names: [...sel_] }), 'السيرفر'); _gal = null; load(); }),
+        btn('إضافة الكل (لين الحد)', 'plus', async () => { if (!confirm('يضيف كل الإيموجيات لين ما يوصل حد السيرفر. تكمل؟')) return; show(await post('v/emojis/server', { all: true }), 'السيرفر'); _gal = null; load(); }, ghost),
+        btn('مسح التحديد', 'x', async () => { sel_.clear(); upd(); draw(); }, ghost)), q, grid));
 });
 
 // ───────────────────────── ربط ─────────────────────────
